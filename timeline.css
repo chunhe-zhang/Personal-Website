@@ -74,11 +74,30 @@
 .tl-glow{stroke-width:14;opacity:.75}
 
 .tl-avatar{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;will-change:transform}
-.tl-avatar i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0 30%,var(--hud,#b36bff) 70%);
-  box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 22px 6px var(--hud,#b36bff);transition:background .5s,box-shadow .5s}
-.tl-avatar i::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1.5px solid var(--hud,#b36bff);
-  animation:tl-ping 1.6s ease-out infinite}
+.tl-avatar i {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 6px var(--hud, #b36bff)) drop-shadow(0 0 12px var(--hud, #b36bff));
+  transition: filter .5s;
+}
+.tl-avatar i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff 25%, color-mix(in srgb, #fff 75%, var(--hud, #b36bff)) 65%, var(--hud, #b36bff));
+  clip-path: polygon(50% 0, 61% 36%, 100% 50%, 61% 64%, 50% 100%, 39% 64%, 0 50%, 39% 36%);
+}
+.tl-avatar i::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid var(--hud, #b36bff);
+  border-radius: 50%;
+  animation: tl-ping 1.6s ease-out infinite;
+}
 @keyframes tl-ping{from{transform:scale(.5);opacity:.9}to{transform:scale(1.6);opacity:0}}
 
 .tl{list-style:none;margin:0;padding:40px 0 0;position:relative;z-index:2}
