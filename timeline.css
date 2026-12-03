@@ -2,6 +2,51 @@
 .timeline-page{text-align:left;padding-bottom:180px}
 .timeline-page .section-page-title{text-align:center}
 
+/* The starfield sits above the themed background and behind the timeline. */
+.tl-starfield {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.tl-star {
+  --star-color: #ead7ff;
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  opacity: .62;
+  filter: drop-shadow(0 0 4px var(--star-color)) drop-shadow(0 0 8px #b36bff);
+}
+.tl-star:nth-child(3n + 2) { --star-color: #c7dfff; }
+.tl-star:nth-child(3n + 3) { --star-color: #ffd5ed; }
+.tl-star::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, #fff 15%, var(--star-color) 75%);
+  clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 40% 62%, 0 50%, 40% 38%);
+}
+.tl-star-dot::before {
+  clip-path: none;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-star { animation: tl-twinkle var(--period) ease-in-out var(--phase) infinite; }
+}
+@keyframes tl-twinkle {
+  0%, 100% { opacity: .36; transform: scale(.78); }
+  42% { opacity: .92; transform: scale(1.18); }
+  68% { opacity: .57; transform: scale(.96); }
+}
+@media (max-width: 700px) {
+  .tl-star:not(.tl-star-edge) { display: none; }
+}
+
 /* ---------- HUD ---------- */
 .tl-hud{position:sticky;top:14px;z-index:5;display:flex;align-items:center;gap:16px;
   width:min(560px,100%);margin:18px auto 34px;padding:10px 18px;border-radius:99px;
