@@ -1,0 +1,30 @@
+/* Projects and Learn use the same single-destination cards. */
+.company-logo.python-project-logo {
+  background: linear-gradient(145deg, #1b344d, #101c2b);
+}
+.python-project-logo .company-logo-photo {
+  object-fit: contain;
+  padding: 17%;
+}
+.company-card .view-detail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+
+@media (max-width: 600px) {
+  .unified-section-content { padding-inline: 0; }
+  .company-card {
+    display: grid;
+    grid-template-columns: clamp(56px, 16vw, 76px) minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 17px;
+  }
+  .company-card .company-logo { grid-row: 1 / 3; width: 100%; align-self: center; }
+  .card-body { display: contents; }
+  body[data-theme] .card-body h2 { align-self: end; line-height: 1.2; }
+  body[data-theme] .card-role { font-size: clamp(11px, 3vw, 13px); line-height: 1.4; }
+  body[data-theme] .card-summary { grid-column: 1 / -1; font-size: 14px; margin: 14px 0; }
+  .view-detail { grid-column: 1 / -1; justify-self: end; }
+}

@@ -11,7 +11,7 @@ Welcome to my personal portfolio. This site introduces my professional work and 
 
 ## Portfolio
 
-The website currently includes a short introduction and a Projects page featuring TD Securities and Easy Education. Additional sections for skills, an album, and contact information are being developed.
+Browse [Work](work.html) for experience at TD Securities and Easy Group, [Projects](projects.html) for the Global X ETF explorer, and [Learn](learn.html) for interactive SQL and Python practice.
 
 ## Get in touch
 

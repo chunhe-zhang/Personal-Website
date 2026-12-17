@@ -25,6 +25,8 @@
     if (!a || a.hasAttribute("download")) return;
     if (a.target === "_blank") { // play the effect, pause, then open a new tab; this page stays put
       if (/^(mailto|tel):/i.test(a.href)) return;
+      // Keep practice and explorer launches inside the browser’s user gesture.
+      if (a.matches(".company-card .view-detail")) { launch(a, e); return; }
       e.preventDefault(); if (a.dataset.busy) return; a.dataset.busy = 1;
       launch(a, e); openLater(a);
       setTimeout(() => { delete a.dataset.busy; }, 1300);

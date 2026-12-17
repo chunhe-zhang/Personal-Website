@@ -2,15 +2,24 @@
    The same fade / rise / de-blur motion is used on every inner page (theme.css). */
 (() => {
   "use strict";
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // CSS shows a plain list instead
+  function currentSection() {
+    const hash = location.hash.slice(1).toLowerCase();
+    return ["timeline", "articles", "article", "album"].includes(hash) ? "learn" : hash;
+  }
+  const cards = [...document.querySelectorAll(".card")];
+  const NAMES = cards.map(card => card.querySelector("a").getAttribute("href").split(".")[0]);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const showSection = () => cards[NAMES.indexOf(currentSection())]?.scrollIntoView({ block: "center" });
+    showSection();
+    addEventListener("hashchange", showSection);
+    return;
+  }
 
   const $ = (s) => document.querySelector(s);
-  const cards = [...document.querySelectorAll(".card")];
   const N = cards.length;
   const railBtns = [...document.querySelectorAll("#rail button")];
   const hero = $("#hero"), flash = $("#flash"), spacer = $("#spacer");
   const root = document.documentElement;
-  const NAMES = ["home", "work", "projects", "timeline", "contact"];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
@@ -150,8 +159,8 @@
     requestAnimationFrame(frame);
   }
 
-  const hash = location.hash.slice(1).toLowerCase();
-  const hi = NAMES.indexOf(hash === "articles" ? "timeline" : hash); // old #articles links still land on Timeline
+  const hi = NAMES.indexOf(currentSection());
   if (hi >= 0) { idx = hi + 1; cur = idx; }
+  addEventListener("hashchange", () => goTo(NAMES.indexOf(currentSection()) + 1));
   requestAnimationFrame((t) => { last = t; frame(t); });
 })();
