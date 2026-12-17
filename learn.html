@@ -3,53 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL and Python for data engineering interviews with interactive browser exercises.">
+  <meta name="description" content="Practice SQL and Python in the browser or read textbooks on databases, data modeling, and SQL.">
   <title>Learn | Chunhe Zhang</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css?v=20261018a">
   <link rel="stylesheet" href="front.css?v=2">
   <link rel="stylesheet" href="theme.css?v=20">
   <link rel="stylesheet" href="cards.css?v=1">
+  <link rel="stylesheet" href="learn.css?v=1">
   <script src="theme.js?v=6" defer></script>
 </head>
 <body class="section-page" data-theme="violet">
   <div class="section-shell">
-    <main class="section-content unified-section-content" aria-labelledby="page-title">
+    <main class="section-content unified-section-content learning-page" aria-labelledby="page-title">
       <h1 class="section-page-title" id="page-title">Learn</h1>
-      <ul class="company-cards">
-
-        <li class="company-card">
-          <div class="company-logo project-logo">
-            <img class="company-logo-photo" src="assets/sql-practice.jpg" alt="" width="400" height="400">
-          </div>
-          <div class="card-body">
-            <h2>SQL Practice</h2>
-            <p class="card-role">Data Engineering · PostgreSQL</p>
-            <p class="card-summary">
-              Learn SQL through worked examples, practice queries in PostgreSQL, and try
-              mock interviews with ER diagrams.
-            </p>
-            <a class="view-detail" href="https://chunhe-zhang.github.io/SQL-Practice/" target="_blank" rel="noopener noreferrer" aria-label="Practice SQL">Practice SQL</a>
-          </div>
-        </li>
-
-        <li class="company-card">
-          <div class="company-logo project-logo python-project-logo">
-            <!-- Python logo by the Python Software Foundation. -->
-            <img class="company-logo-photo" src="assets/python-practice.png" alt="" width="269" height="326">
-          </div>
-          <div class="card-body">
-            <h2>Python Practice</h2>
-            <p class="card-role">Data Engineering · Python</p>
-            <p class="card-summary">
-              Practice Python for data engineering interviews with short exercises on
-              strings, dates, deduplication, and file paths.
-            </p>
-            <a class="view-detail" href="https://chunhe-zhang.github.io/Python-Practice/" target="_blank" rel="noopener noreferrer" aria-label="Practice Python">Practice Python</a>
-          </div>
-        </li>
-
-      </ul>
+      <div class="learn-hubs">
+        <a class="company-card learn-hub" href="live-coding.html">
+          <svg viewBox="0 0 112 92" class="hub-icon" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="9" width="96" height="74" rx="10"/>
+            <path d="M8 28h96"/>
+            <path class="accent" d="M20 19h.5m8 0h.5m8 0h.5M39 44 27 55l12 11m34-22 12 11-12 11M61 39 51 71"/>
+          </svg>
+          <h2>Live Coding</h2>
+          <p>Practice SQL and Python with interactive interview questions.</p>
+          <span class="hub-action">Browse exercises <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="company-card learn-hub" href="concept.html">
+          <svg viewBox="0 0 112 92" class="hub-icon" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M56 23Q38 10 15 14v57q23-4 41 9 18-13 41-9V14Q74 10 56 23v57"/>
+            <path d="M14 23H7v56q24-3 43 5h12q19-8 43-5V23h-8"/>
+            <path class="accent" d="M27 31q9 0 17 4M27 43q9 0 17 4M27 55q9 0 14 3M68 35q8-4 17-4M68 47q8-4 17-4M68 59q5-3 11-3"/>
+          </svg>
+          <h2>Concept</h2>
+          <p>Read textbooks on databases, data modeling, and SQL.</p>
+          <span class="hub-action">Browse textbooks <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
     </main>
     <nav class="navigation" aria-label="Main navigation">
       <a class="nav-item" href="home.html">Home</a>

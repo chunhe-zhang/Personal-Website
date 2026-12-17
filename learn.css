@@ -1,0 +1,124 @@
+/* Keep the Learn landing page and its two shelves aligned with the portfolio. */
+.learning-page { position: relative; }
+.learn-back {
+  position: absolute;
+  top: 0;
+  left: 35px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--soft);
+  text-decoration: none;
+}
+.learn-back:hover { color: white; }
+.learn-hubs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 22px;
+  max-width: 760px;
+  margin: clamp(30px, 7vh, 80px) auto 0;
+}
+.learn-hubs .learn-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 24px 30px;
+  color: var(--text);
+  text-decoration: none;
+  gap: 15px;
+  --shine: #7ee9ff;
+}
+.learn-hub + .learn-hub { --shine: #ff9cdc; }
+.hub-icon {
+  width: 100px;
+  color: #ddcaff;
+  filter: drop-shadow(0 0 12px #a169ff88);
+  margin-bottom: 9px;
+}
+.hub-icon .accent, .hub-action { color: var(--shine); }
+.learn-hub h2 { font-size: 25px; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.learn-hub p { margin: 0 0 14px; font-size: 15px; line-height: 1.55; max-width: 31ch; }
+.hub-action {
+  font-size: 13px;
+  margin-top: auto;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: bold;
+}
+.hub-action span { display: inline-block; transition: transform .2s; }
+.learn-hub:is(:hover,:focus-visible) .hub-action span { transform: translateX(4px); }
+.learn-hub:focus-visible, .learn-back:focus-visible, .download-book:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 4px;
+}
+.textbook { align-items: center; }
+.book-cover {
+  display: block;
+  width: 131px;
+  height: auto;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow: -3px 2px 0 #bca6dc, 0 7px 20px #0008;
+}
+.textbook .card-body { align-self: stretch; }
+.textbook .card-body h2 { line-height: 1.2; }
+.book-meta { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.book-meta time { white-space: nowrap; }
+.book-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 18px;
+}
+/* Only the reading link stretches across the card. The download stays independent. */
+.book-actions .view-detail { margin: 0; align-self: center; }
+.download-book {
+  position: relative;
+  z-index: 1;
+  padding: 8px 0;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.download-book:hover { color: #fff; text-decoration: underline; }
+@media (max-width: 700px) {
+  .learn-back { left: 18px; }
+  .learn-hubs { gap: 15px; margin-top: 30px; }
+  .learn-hubs .learn-hub { padding: 24px 16px; }
+  .learn-hub h2 { font-size: 21px; }
+  .learn-hub p { font-size: 14px; }
+  .book-cover { width: 110px; }
+}
+@media (max-width: 600px) {
+  .learn-back { left: 0; top: 4px; }
+  .learning-page { padding-top: 44px; }
+  .learn-hubs { grid-template-columns: 1fr; }
+  .learn-hubs .learn-hub {
+    display: grid;
+    grid-template-columns: minmax(50px, 19%) minmax(0, 1fr);
+    text-align: left;
+    gap: 9px 17px;
+    padding: 23px 18px;
+  }
+  .hub-icon { grid-row: 1 / 4; width: 100%; margin: 0; }
+  .learn-hub p { margin: 0; max-width: none; line-height: 1.45; }
+  .hub-action { font-size: 11px; }
+  .textbook .book-cover { width: 100%; grid-row: 1 / 3; }
+  .textbook .card-role { align-self: start; }
+  .book-meta, .book-actions { grid-column: 1 / -1; }
+  .book-meta { font-size: 12px; margin-bottom: 10px; }
+  .book-actions { justify-content: space-between; gap: 6px; }
+  .download-book { font-size: 11px; }
+}
+@media (max-width: 355px) {
+  .textbook { padding: 14px; }
+  .textbook .book-meta { font-size: 11px; margin-bottom: 6px; }
+  body[data-theme] .textbook .card-summary { margin-block: 10px; font-size: 13px; }
+  body[data-theme] .book-actions .view-detail { padding-inline: 8px; letter-spacing: .04em; }
+  .learn-hub h2 { font-size: 18px; }
+}
