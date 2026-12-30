@@ -52,24 +52,31 @@
 
     function setLight(i) {
       if (i === lightIdx) return;
+      if (lightIdx >= 0) {
+        railBtns[lightIdx].classList.remove("on");
+        railBtns[lightIdx].removeAttribute("aria-current");
+      }
       lightIdx = i;
+      railBtns[i].classList.add("on");
+      railBtns[i].setAttribute("aria-current", "location");
       const [a, b, c] = LIGHT[i];
       root.style.setProperty("--a", a); root.style.setProperty("--b", b); root.style.setProperty("--c", c);
       root.style.setProperty("--rail", i === 0 ? "#55ff00" : a);
     }
 
-    /* ---------- navigation: one gesture = one section ---------- */
+    // Direct navigation also cancels a wheel step already in progress.
     function goTo(t) {
-      t = clamp(Math.round(t), 0, N);
-      if (t === idx && !anim) return;
-      const now = performance.now();
-      idx = t;
-      const dur = Math.max(600, Math.min(1050, 500 + Math.abs(t - cur) * 200));
-      anim = { from: cur, to: t, t0: now, dur };
-      lockUntil = now + dur;
+      if (leaving) return;
+      cur = idx = clamp(t, 0, N);
+      anim = null;
+      lockUntil = 0;
+      root.classList.remove("wheel-step");
     }
     const go = (d) => goTo(idx + d);
-    railBtns.forEach((b) => on(b, "click", () => goTo(+b.dataset.t)));
+    railBtns.forEach((button, i) => {
+      button.style.setProperty("--hint", i === 0 ? "var(--green)" : LIGHT[i][0]);
+      on(button, "click", () => goTo(i));
+    });
     cards.forEach((c, i) => {
       const a = c.querySelector("a");
       on(a, "click", (e) => {
@@ -84,6 +91,7 @@
     });
     on(window, "keydown", (e) => {
       if (leaving || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === " " && railBtns.includes(e.target)) return; // native button activation
       if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) { e.preventDefault(); go(1); }
       else if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) { e.preventDefault(); go(-1); }
       else if (e.key === "Home") { e.preventDefault(); goTo(0); }
@@ -98,7 +106,12 @@
       const fresh = now - lastWheel > 110 || a > lastAbs * 1.8 + 6; // new gesture vs trackpad inertia
       lastWheel = now; lastAbs = a;
       if (now < lockUntil || !fresh || a < 4) return;
-      go(dy > 0 ? 1 : -1);
+      const next = clamp(idx + (dy > 0 ? 1 : -1), 0, N);
+      if (next === idx) return;
+      root.classList.add("wheel-step");
+      anim = { from: cur, to: next, t0: now, dur: 700 };
+      idx = next;
+      lockUntil = now + anim.dur;
     }, { passive: false });
     on(window, "touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
     on(window, "touchmove", (e) => e.preventDefault(), { passive: false });
@@ -165,8 +178,6 @@
       root.style.setProperty("--cue-o", clamp(1 - cur * 2.4).toFixed(3));
       document.getElementById("cue").style.opacity = clamp(1 - cur * 2.4).toFixed(3);
 
-      const ri = Math.round(clamp(cur, 0, N));
-      railBtns.forEach((b, k) => b.classList.toggle("on", k === ri));
       flash.style.opacity = leaving ? clamp((lp - 0.45) / 0.55).toFixed(3) : "0";
 
       if (firstFrame) { firstFrame = false; document.body.classList.add("is-ready"); }
@@ -181,7 +192,11 @@
     signal.addEventListener("abort", () => {
       cancelAnimationFrame(frameId);
       rotation?.endElement?.();
-      root.classList.remove("paged");
+      root.classList.remove("paged", "wheel-step");
+      for (const button of railBtns) {
+        button.classList.remove("on");
+        button.removeAttribute("aria-current");
+      }
       document.body.classList.remove("is-ready");
       for (const key of ["--a", "--b", "--c", "--rail", "--flash", "--cue-o"]) root.style.removeProperty(key);
       for (const element of [hero, ...cards]) {

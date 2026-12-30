@@ -30,7 +30,7 @@ html.paged,html.paged body{height:100%;overflow:hidden;overscroll-behavior:none;
 @property --a{syntax:"<color>";inherits:true;initial-value:#22d3ee}
 @property --b{syntax:"<color>";inherits:true;initial-value:#ff4fa3}
 @property --c{syntax:"<color>";inherits:true;initial-value:#55ff00}
-html{transition:--a .9s ease,--b .9s ease,--c .9s ease}
+html.wheel-step{transition:--a .9s ease,--b .9s ease,--c .9s ease}
 body.intro::before,body.intro::after{content:"";position:fixed;z-index:0;pointer-events:none}
 body.intro::before{
   inset:-25%;
@@ -143,13 +143,24 @@ body.intro::after{inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(0,0
 .stage .card.is-front{pointer-events:auto}
 
 /* ---------- Rail ---------- */
-.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:6;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;align-items:flex-end}
-.rail li{position:relative}
-.rail button{all:unset;cursor:pointer;display:flex;align-items:center;padding:4px 0;
-  font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim)}
-.rail button::after{content:"";width:9px;height:9px;border-radius:50%;border:1px solid var(--dim);transition:all .3s ease}
-.rail button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.rail button.on{color:var(--ink)}
+.rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:6;list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.rail button{
+  all:unset;position:relative;display:grid;place-items:center;width:32px;height:32px;
+  cursor:pointer;color:var(--dim);
+}
+.rail button::after{content:"";width:9px;height:9px;border-radius:50%;border:1px solid currentColor}
+.wheel-step .rail button::after{transition:background-color .3s,border-color .3s,box-shadow .3s,transform .3s}
+.rail button span{
+  position:absolute;right:100%;top:50%;transform:translateY(-50%);
+  padding:7px 12px;white-space:nowrap;border-radius:8px;
+  font:700 13px/1.1 var(--mono);letter-spacing:.05em;
+  color:var(--ink);background:#090b10f5;
+  border:1px solid color-mix(in srgb,var(--hint) 60%,transparent);
+  box-shadow:0 3px 12px #0006;
+  opacity:0;pointer-events:none;
+}
+.rail button:hover,.rail button:focus-visible{color:var(--hint)}
+.rail button:hover span,.rail:not(:hover) button:focus-visible span{opacity:1;pointer-events:auto}
 .rail button.on::after{background:var(--rail,var(--green));border-color:var(--rail,var(--green));box-shadow:0 0 12px var(--rail,var(--green));transform:scale(1.25)}
 .rail button:focus-visible::after{outline:2px solid #fff;outline-offset:3px}
 .rail li:first-child button.on::after{width:12px;height:12px;opacity:1;transform:none;border:0;
