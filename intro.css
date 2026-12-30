@@ -164,6 +164,8 @@ body.intro::after{inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(0,0
 .plain{position:relative;z-index:30;list-style:none;margin:0;padding:90px 24px;display:grid;gap:14px;font-size:18px}
 .plain a{color:var(--green)}
 
+.section-icon{display:none}
+
 /* ---------- Small screens ---------- */
 @media (max-width:700px){
   .hud{padding:14px 16px;flex-direction:column;gap:6px}
@@ -176,13 +178,86 @@ body.intro::after{inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(0,0
   .sub{bottom:18px}
 }
 
-/* ---------- Reduced motion: plain stacked list ---------- */
-@media (prefers-reduced-motion:reduce){
-  .grain,.cue i,.bg i{animation:none}
-  .hero,.hud,.rail,.flash,.cue{display:none}
-  .vignette,.grain{display:none}
-  .stage{position:static;perspective:none;overflow:visible;padding:80px 20px 40px}
-  .deck{position:static;display:grid;gap:22px;justify-items:center}
-  .card{position:relative;left:auto;top:auto;visibility:visible!important;opacity:1!important;transform:none!important;filter:none!important;pointer-events:auto!important}
-  .spacer{display:none}
+/* Small and touch screens use ordinary links instead of the 3D scroller. */
+@media (max-width:700px), (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  html { transition:none }
+  body.intro {
+    background:
+      radial-gradient(ellipse 80% 60% at 0 0, #083339, transparent 80%),
+      radial-gradient(ellipse 80% 56% at 108% 28%, #281024, transparent 78%),
+      radial-gradient(ellipse 80% 30% at 50% 110%, #101b19, transparent 90%),
+      #030405;
+  }
+  body.intro::before, body.intro::after, .card a::before, .card a::after { content:none }
+  .vignette, .grain, .cue, .rail, .bg, .flash, .spacer, .plain { display:none }
+  .stage {
+    position:relative;
+    min-height:100vh;
+    min-height:100svh;
+    padding:max(24px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left));
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(22px,5svh,54px);
+    perspective:none;
+    overflow:visible;
+    pointer-events:auto;
+  }
+  .hero, .card {
+    position:static;
+    width:100%;
+    transform:none;
+    will-change:auto;
+    visibility:visible;
+    opacity:1;
+  }
+  .neon, .hero-sub, .hero-role, .title b { animation:none; filter:none }
+  .neon { width:min(55vw,24svh,234px) }
+  .hero-sub { margin-top:clamp(14px,2.4svh,24px); font-size:clamp(18px,5.1vw,25px); letter-spacing:.3em; padding-left:.3em }
+  .hero-role { margin-top:10px; font-size:clamp(11px,3.1vw,14px); letter-spacing:.16em; padding-left:.16em }
+  .deck {
+    position:static;
+    width:min(100%,460px);
+    display:grid;
+    gap:clamp(9px,1.6svh,16px);
+    transform-style:flat;
+  }
+  .stage .card { height:auto; pointer-events:auto }
+  .card a {
+    display:flex;
+    align-items:center;
+    gap:clamp(16px,5vw,24px);
+    min-height:clamp(52px,8.5svh,82px);
+    padding:12px clamp(18px,5.5vw,30px);
+    border-radius:16px;
+    color:var(--a);
+    background:
+      radial-gradient(ellipse 65% 180% at 0 0, color-mix(in srgb,var(--a) 19%,transparent), transparent),
+      linear-gradient(105deg, #090b0f 42%, color-mix(in srgb,var(--b) 12%,#08090d));
+    box-shadow:inset 0 1px rgba(255,255,255,.04);
+    touch-action:manipulation;
+  }
+  .card a:active { border-color:var(--a); background:color-mix(in srgb,var(--a) 20%,#08090d) }
+  .card a::after {
+    content:""; position:static; margin-left:auto;
+    width:9px; height:9px;
+    border-top:2px solid; border-right:2px solid;
+    transform:rotate(45deg);
+    background:none; mix-blend-mode:normal;
+  }
+  .card .section-icon { display:block; width:25px; height:25px; flex:none }
+  .title { position:static; transform:none; padding:0; font-size:clamp(18px,5vw,23px); letter-spacing:.08em }
+  .title b { color:var(--ink); opacity:1; mix-blend-mode:normal; background:none }
+}
+@media (max-height:500px) and (min-width:560px) and (hover:none),
+       (max-height:500px) and (min-width:560px) and (pointer:coarse) {
+  .stage { flex-direction:row; padding-block:16px; gap:5vw }
+  .hero { width:43% }
+  .neon { width:min(25vw,40svh) }
+  .hero-sub { font-size:16px; letter-spacing:.18em }
+  .hero-role { font-size:11px; letter-spacing:.06em }
+  .deck { width:50%; gap:7px }
+  .card a { min-height:48px; padding:9px 16px; gap:16px }
+  .title { font-size:18px }
 }

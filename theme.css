@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&display=swap");
 /* Shared look for every inner page: same glowing, glassy style as the front page.
    Loaded after styles.css, so it only restyles; page structure is untouched. */
 
@@ -302,3 +301,57 @@ body[data-theme] .nav-item{flex:1 1 auto;width:auto;justify-content:center;text-
 /* pills closer to equal: short words start a little narrower, the rest of the bar is shared out evenly */
 body[data-theme] .nav-item{flex:1 1 6.4em;padding-inline:.3em}
 body[data-theme] .nav-item:nth-child(-n+2){flex-basis:5.6em}
+
+/* Touch navigation is immediate. Avoid large, continuously repainted blur layers. */
+@media (max-width:700px), (hover:none), (pointer:coarse) {
+  body[data-theme]::before {
+    inset:0;
+    background:
+      radial-gradient(ellipse 80% 75% at 0 0, color-mix(in srgb,var(--a) 30%,transparent), transparent 74%),
+      radial-gradient(ellipse 70% 66% at 110% 30%, color-mix(in srgb,var(--b) 26%,transparent), transparent 72%);
+    filter:none;
+    animation:none;
+  }
+  body[data-theme]::after { content:none }
+  body[data-theme] *, body[data-theme] *::before, body[data-theme] *::after {
+    animation:none !important;
+    transition:none !important;
+  }
+  body[data-theme] :is(.company-card,.project-card,.project-summary-card,.flowchart-figure,.contact-item,.selected-projects .project-entry,.cover,.portrait,.navigation) {
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    box-shadow:0 12px 30px -21px var(--a);
+  }
+  body[data-theme] :is(.company-card,.project-card,.project-summary-card,.contact-item):is(:hover,:focus-within) { transform:none }
+  body[data-theme] :is(h1,.section-page-title,.selected-title,.hub-icon) { filter:none }
+  body[data-theme] .navigation {
+    bottom:max(12px,env(safe-area-inset-bottom));
+    background-color:#080a0c;
+  }
+  body[data-theme] .nav-item {
+    font-family:system-ui,sans-serif;
+    min-height:44px;
+    letter-spacing:.04em;
+    padding-block:.75em;
+  }
+  body[data-theme] a { touch-action:manipulation }
+  body[data-theme] .front-link { position:absolute; min-height:44px }
+  body[data-theme] .front-link:hover span { max-width:0; margin-left:0 }
+  body[data-theme] .section-shell {
+    padding-top:max(56px,6svh);
+    padding-bottom:calc(56px + env(safe-area-inset-bottom));
+  }
+  body[data-theme] .selected-projects :is(.back-link,.other-projects-link),
+  body[data-theme] .other-projects-page .back-link { min-height:44px }
+}
+@media (max-width:700px) {
+  body[data-theme] .navigation { font-size:clamp(9px,2.9vw,14px) }
+  body[data-theme] .nav-item { flex-basis:auto; padding-inline:.25em }
+  body[data-theme] .nav-item:nth-child(-n+2) { flex-basis:auto }
+  body[data-theme] .selected-projects :is(.back-link,.other-projects-link),
+  body[data-theme] .other-projects-page .back-link { letter-spacing:.05em; padding-inline:10px }
+}
+@media (max-width:360px) {
+  body[data-theme] .selected-projects .back-link { left:0 }
+  body[data-theme] .selected-projects .other-projects-link { right:0 }
+}

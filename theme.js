@@ -1,6 +1,18 @@
 /* Page-to-page motion: fade the page out the same way it fades in, then follow the link. */
 (() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const instant = matchMedia("(max-width:700px), (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce)");
+  // Keep third-party font requests off the mobile browsing path.
+  const desktop = matchMedia("(min-width:701px) and (hover:hover) and (pointer:fine)");
+  function loadNavFont() {
+    if (!desktop.matches) return;
+    const font = document.createElement("link");
+    font.rel = "stylesheet";
+    font.href = "https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&display=swap";
+    document.head.appendChild(font);
+    desktop.removeEventListener("change", loadNavFont);
+  }
+  desktop.addEventListener("change", loadNavFont);
+  loadNavFont();
   // new-tab links: a bloom of the page colour from the click point while the browser opens the tab (this page stays in place)
   function launch(a, e) {
     const veil = document.createElement("div");
@@ -20,7 +32,7 @@
     }, 950);
   }
   document.addEventListener("click", (e) => {
-    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (instant.matches || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest("a[href]");
     if (!a || a.hasAttribute("download")) return;
     if (a.target === "_blank") { // play the effect, pause, then open a new tab; this page stays put
