@@ -53,3 +53,6 @@
   });
   addEventListener("pageshow", (e) => { if (e.persisted) document.documentElement.classList.remove("is-leaving"); });
 })();
+
+// The account menu is optional. Navigation works independently.
+import('./study/account.js').catch(() => {});

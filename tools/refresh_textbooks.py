@@ -20,6 +20,7 @@ books = [
 def card(slug, title, description):
     pdf = root / 'textbooks' / (slug + '.pdf')
     reader = PdfReader(pdf)
+    online = {'sql-concepts': '/SQL-Concepts/', 'database-and-data-modeling': '/Database-Data-Modeling/'}[slug]
     date = reader.metadata.creation_date or datetime.fromtimestamp(pdf.stat().st_mtime)
     run(['pdftoppm', '-f', '1', '-l', '1', '-singlefile', '-scale-to', '630',
          '-png', str(pdf), str(pdf.with_suffix(''))], check=True)
@@ -35,7 +36,7 @@ def card(slug, title, description):
             <p class="card-summary">{escape(description)}</p>
             <p class="book-meta">PDF · {len(reader.pages)} pages · Updated <time datetime="{stamp}">{label}</time></p>
             <div class="book-actions">
-              <a class="view-detail" href="{url}.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read {name} online in a new tab">Read Online</a>
+              <a class="view-detail" href="{online}" aria-label="Read {name} online">Read Online</a>
               <a class="download-book" href="{url}.pdf" download="{slug}.pdf" aria-label="Download {name} PDF">Download <span aria-hidden="true">↓</span></a>
             </div>
           </div>
