@@ -1,0 +1,57 @@
+/* Keep the entire card clickable through cards.css's stretched link. */
+.learning-page .textbooks {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:24px;
+}
+.textbooks .textbook {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:21px;
+  padding:16px 16px 24px;
+}
+.shelf-cover {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:12px;
+}
+.textbooks .card-body {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:18px;
+}
+body[data-theme] .learning-page .card-body h2 {
+  text-transform:none;
+  letter-spacing:.015em;
+  line-height:1.26;
+}
+body[data-theme] .textbooks .card-body h2 {
+  align-self:center;
+  font-size:clamp(19px,2.4vw,22px);
+  text-wrap:balance;
+}
+body[data-theme] .learning-page .view-detail {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  min-height:40px;
+  min-width:116px;
+  font-size:16px;
+  text-transform:none;
+  letter-spacing:.035em;
+}
+.learning-page .view-detail::after { content:none }
+.textbooks .view-detail { align-self:center }
+@media(max-width:680px) {
+  .learning-page .textbooks { grid-template-columns:1fr; max-width:386px; gap:18px }
+  .textbooks .textbook { padding:12px 12px 15px; gap:12px }
+  .textbooks .card-body { gap:11px }
+  .shelf-cover { max-height:130px; background:#0e1022; object-fit:contain }
+}
+@media(max-width:600px) {
+  body[data-theme] .learning-page .company-logo + .card-body h2 { grid-row:1 / 3; align-self:center; font-size:19px }
+}
