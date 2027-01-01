@@ -5,11 +5,34 @@ import {edit,plan} from './forms.js';
 const board=$('#board'), mini=$('#mini'), view=$('#view'), small=matchMedia('(max-width: 760px)');
 const state={day:today(),mini:monthStart(today()),items:[],tasks:false,ready:false,scroll:null};
 view.value=small.matches?'day':'week';
-const paths=sessionStorage.getItem('cz-calendar-back');
-const back=paths?.startsWith('/Personal-Website/')?paths:'../';
-all('[data-back]').forEach(a=>a.href=back);
+// The portfolio and its independent course repositories share this origin.
+// Resolve the stored URL before assigning it, including query and section hash.
+function returnPage(){
+  const home=new URL('../',location.href);
+  try{
+    const path=sessionStorage.getItem('cz-calendar-back');
+    if(path?.startsWith('/')){
+      const page=new URL(path,location.origin);
+      if(page.origin===location.origin && !page.pathname.startsWith(location.pathname))return page;
+    }
+  }catch{}
+  return home;
+}
+const back=returnPage();
+all('[data-back]').forEach(a=>{
+  a.href=back.href;
+  const label=back.pathname.startsWith('/Personal-Website/')?'Back to personal website':'Back to previous page';
+  a.title=label;
+  a.setAttribute('aria-label',label);
+  // When possible restore the actual page, including its scroll and editor state.
+  if(history.length>1 && document.referrer===back.href.split('#')[0]){
+    a.onclick=e=>{
+      if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();history.back();
+    };
+  }
+});
 all('[data-icon]').forEach(el=>el.innerHTML=svg(el.dataset.icon));
-all('.mark').forEach(el=>el.textContent=date(today()).getUTCDate());
 let store,auth,uid,busy=false,undo,drag;
 let refs=[];
 function errorPage(message,retry=true){
@@ -201,14 +224,13 @@ let lastToday=today();
 setInterval(()=>{
   if(today()!==lastToday){
     lastToday=today();
-    all('.mark').forEach(el=>el.textContent=date(lastToday).getUTCDate());
     if(!drag)render();
   }
   tick();
 },15000);
 board.onclick=e=>{
   const hit=e.target.closest('[data-entry],[data-zoom],[data-cell],[data-track]');
-  if(!hit||suppress)return;
+  if(!hit||(suppress&&e.detail))return;
   const {entry,zoom,cell,track}=hit.dataset;
   if(entry!=null){const {item,n}=refs[entry];openEntry(item,n)}
   else if(zoom)go(+zoom,'day');
@@ -276,64 +298,146 @@ document.addEventListener('keydown',e=>{
 
 let suppress=false;
 const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
-function pointerMinute(track,y,increment=30){
+// Keep the floating preview continuous. Only the time badge and the final drop
+// use the quarter-hour grid. A simple click still creates a 30-minute event.
+const quarter=15;
+const snap=m=>Math.round(m/quarter)*quarter;
+function minuteAt(track,y){
   const r=track.getBoundingClientRect();
-  return clip(Math.floor((y-r.top)/r.height*DAY/increment)*increment,0,DAY-increment);
+  return clip((y-r.top)*DAY/r.height,0,DAY);
+}
+function pointerMinute(track,y){
+  return Math.min(DAY-30,Math.floor(minuteAt(track,y)/30)*30);
+}
+function dragRange(d,minute,drop){
+  const {seg,anchor}=d;
+  const delta=minute-anchor;
+  if(!seg){
+    const from=Math.min(anchor,minute),to=Math.max(anchor,minute);
+    if(!drop)return [from,to];
+    // Either direction can select a single quarter, including at midnight.
+    const a=clip(snap(anchor),delta<0?quarter:0,delta<0?DAY:DAY-quarter);
+    return delta<0?[Math.min(a-quarter,snap(minute)),a]:[a,Math.max(a+quarter,snap(minute))];
+  }
+  const {start,end}=seg;
+  if(d.resize){
+    const edge=end+delta;
+    const earliest=Math.min(end,(Math.floor(start/quarter)+1)*quarter);
+    return [start,drop?clip(snap(edge),earliest,DAY):clip(edge,start+1,DAY)];
+  }
+  const raw=start+delta;
+  // Preserve custom minutes on a horizontal move and always retain duration.
+  const from=drop?(Math.abs(delta)<quarter/2?start:clip(snap(raw),0,DAY-quarter)):clip(raw,0,DAY-1);
+  return [from,from+end-start];
 }
 function cancelDrag(){
   if(!drag)return;
-  drag.ghost?.remove();drag.el?.classList.remove('moving');drag=null;
-  document.body.classList.remove('dragging');
+  const d=drag;drag=null;
+  clearTimeout(d.hold);cancelAnimationFrame(d.frame);
+  d.ghost?.remove();d.badge?.remove();d.el?.classList.remove('moving');
+  document.body.classList.remove('dragging','resizing');
+  if(board.hasPointerCapture(d.pointer))board.releasePointerCapture(d.pointer);
+}
+function startDrag(d){
+  suppress=true;
+  board.setPointerCapture(d.pointer);
+  document.body.classList.add(d.resize?'resizing':'dragging');
+  d.el?.classList.add('moving');
+  const ghost=d.ghost=document.createElement('div');
+  ghost.className='ghost';
+  ghost.style.setProperty('--fill',palette[d.seg?.item.color??6][1]);
+  ghost.textContent=d.seg?.item.title||'';
+  ghost.setAttribute('aria-hidden','true');
+  const badge=d.badge=document.createElement('div');
+  badge.className='drag-time';
+  d.timeline.append(ghost,badge);
+  queuePreview();
+}
+function queuePreview(){
+  if(!drag?.ghost||drag.frame)return;
+  drag.frame=requestAnimationFrame(()=>{
+    drag.frame=null;
+    paintPreview(drag);
+  });
+}
+function paintPreview(d,drop=false){
+  const {track,seg,clientX:x,clientY:y}=d;
+  const box=d.timeline.getBoundingClientRect(), r=track.getBoundingClientRect();
+  const viewport=d.scroller.getBoundingClientRect();
+  const moving=seg&&!d.resize;
+  const shift=moving?clip(Math.floor((x-r.left)/r.width),-d.index,d.tracks.length-d.index-1):0;
+  const minute=minuteAt(track,y);
+  const [from,to]=dragRange(d,minute,true);
+  const [top,bottom]=drop?[from,to]:dragRange(d,minute,false);
+  const scale=r.height/DAY;
+  const width=r.width/(seg?.columns||1);
+  const dx=moving?(drop?shift*r.width:x-d.x):0;
+  const left=clip(r.left-box.left+width*(seg?.col||0)+dx,d.rail,box.width-width);
+  const height=Math.max(3,(Math.min(bottom,DAY)-top)*scale-2);
+  d.ghost.style.width=(width-4)+'px';
+  d.ghost.style.height=height+'px';
+  d.ghost.style.transform='translate3d('+(left+2)+'px,'+(top*scale+1)+'px,0)';
+  const label=clock(from)+' – '+clock(to);
+  if(d.badge.textContent!==label)d.badge.textContent=label;
+  const badgeX=clip(left+width/2,82,box.width-82);
+  const badgeY=clip((d.resize||(!seg&&minute>=d.anchor)?bottom*scale+7:top*scale-34),viewport.top-box.top+4,viewport.bottom-box.top-32);
+  d.badge.style.transform='translate3d('+badgeX+'px,'+badgeY+'px,0) translateX(-50%)';
+  return {day:+d.tracks[d.index+shift].dataset.track,from,to};
 }
 board.onpointerdown=e=>{
-  if(e.button!==0||e.pointerType==='touch'||busy)return;
+  if(e.button!==0||!e.isPrimary||drag)return;
+  suppress=false;
+  if(busy)return;
   const track=e.target.closest('.track');if(!track)return;
   const el=e.target.closest('[data-entry]');
-  const seg=el?refs[el.dataset.entry]:null;
-  const increment=e.shiftKey?15:30;
-  drag={track,el,seg,increment,x:e.clientX,y:e.clientY,resize:!!e.target.closest('.resize'),start:pointerMinute(track,e.clientY,increment),pointer:e.pointerId};
+  const tracks=all('.track');
+  const d=drag={track,el,seg:el?refs[el.dataset.entry]:null,tracks,index:tracks.indexOf(track),
+    timeline:$('.timeline'),scroller:$('.hours'),rail:$('.ruler').getBoundingClientRect().width,
+    x:e.clientX,y:e.clientY,clientX:e.clientX,clientY:e.clientY,anchor:minuteAt(track,e.clientY),
+    pointer:e.pointerId,resize:!!e.target.closest('.resize'),touch:e.pointerType==='touch'};
+  // Let a normal swipe scroll. Holding briefly opts into touch dragging.
+  if(d.touch)d.hold=setTimeout(()=>{if(drag===d)startDrag(d)},350);
 };
+board.addEventListener('touchmove',e=>{
+  if(drag?.touch&&drag.ghost&&e.cancelable)e.preventDefault();
+},{passive:false});
+board.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()});
+board.addEventListener('scroll',queuePreview,true);
 window.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.pointer)return;
-  const d=drag,{track,seg,increment:k}=d;
-  if(!d.ghost){
-    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;
-    board.setPointerCapture(e.pointerId);
-    document.body.classList.add('dragging');
-    d.el?.classList.add('moving');
-    d.ghost=document.createElement('div');d.ghost.className='ghost';
-  }
-  const dest=!seg||d.resize?track:all('.track').find(t=>{
-    const rect=t.getBoundingClientRect();return e.clientX>=rect.left&&e.clientX<rect.right;
-  })||track;
-  const rect=dest.getBoundingClientRect();
-  const delta=Math.round((e.clientY-d.y)*DAY/rect.height/k)*k;
-  const y=clip(Math.round((e.clientY-rect.top)*DAY/rect.height/k)*k,0,DAY);
-  let start,end;
-  if(!seg){start=Math.min(d.start,y);end=Math.max(d.start+k,y)}
-  else if(d.resize){start=seg.start;end=clip(y,start+Math.min(5,DAY-start),DAY)}
-  else {start=clip(seg.start+delta,0,DAY-k);end=start+seg.end-seg.start}
-  Object.assign(d,{day:+dest.dataset.track,from:start,to:end});
-  d.ghost.style.cssText=`top:${start*100/DAY}%;height:${(Math.min(end,DAY)-start)*100/DAY}%;--fill:${palette[seg?.item.color??6][1]}`;
-  d.ghost.textContent=clock(start)+' – '+clock(end);
-  dest.append(d.ghost);
-});
-window.addEventListener('pointerup',e=>{
   const d=drag;if(!d||d.pointer!==e.pointerId)return;
-  cancelDrag();
-  if(!d.ghost)return;
-  suppress=true;setTimeout(()=>suppress=false,0);
-  render();
-  if(!d.seg)return create(d.day,d.from,d.to-d.from);
-  const {item,n,day,start,end}=d.seg;
+  d.clientX=e.clientX;d.clientY=e.clientY;
+  if(!d.ghost){
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(d.touch?8:4))return;
+    if(d.touch)return cancelDrag();
+    startDrag(d);
+  }
+  queuePreview();
+});
+window.addEventListener('pointerup',async e=>{
+  const d=drag;if(!d||d.pointer!==e.pointerId)return;
+  if(!d.ghost)return cancelDrag();
+  d.clientX=e.clientX;d.clientY=e.clientY;
+  const {day,from,to}=paintPreview(d,true);
+  if(!d.seg){cancelDrag();render();return create(day,from,to-from)}
+  const {item,n,start,end}=d.seg;
+  if(day===d.seg.day&&from===start&&to===end){cancelDrag();render();return}
   const moved=single(item,n);
-  if(d.resize)moved.duration+=d.to-end;
+  if(d.resize)moved.duration+=to-end;
   else{
-    const minute=item.start+d.from-start;
-    moved.day+=d.day-day+Math.floor(minute/DAY);
+    const minute=item.start+from-start;
+    moved.day+=day-d.seg.day+Math.floor(minute/DAY);
     moved.start=(minute+DAY)%DAY;
   }
-  save(change(item,n,moved),'Event updated');
+  // Keep the block at its destination until the transaction returns.
+  const preview=d.ghost;d.ghost=null;cancelDrag();
+  d.el.classList.add('moving');
+  try{await save(change(item,n,moved),'Event updated')}
+  catch(err){report(err)}
+  finally{preview.remove();d.el.classList.remove('moving')}
+});
+board.addEventListener('lostpointercapture',e=>{
+  if(e.target===board && drag?.pointer===e.pointerId)cancelDrag();
 });
 window.addEventListener('pointercancel',cancelDrag);
 window.addEventListener('blur',cancelDrag);
+window.addEventListener('resize',cancelDrag);

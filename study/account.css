@@ -97,9 +97,22 @@ html[data-site=portfolio] body{--cz-ink:var(--soft,#d8bcff)}
 [data-site=portfolio] .cz-profile{top:12px;right:16px}
 [data-site=portfolio] .cz-profile button{background:#060a0be6;border-color:color-mix(in srgb,var(--cz-ink) 28%,transparent);color:var(--cz-ink);border-radius:22px}
 [data-site=portfolio] .cz-profile button:hover{border-color:var(--cz-ink)}
-[data-site=portfolio] .cz-profile .cz-calendar{height:36px;width:36px;padding:0;flex:none}
-[data-site=portfolio] .cz-calendar svg{display:block;flex:none}
-@media(max-width:380px){[data-site=portfolio] .cz-profile .cz-calendar{min-width:32px;width:32px;height:32px;min-height:32px}}
+.cz-profile button.cz-calendar{height:36px;width:36px;padding:0;flex:none;border-radius:50%}
+.cz-calendar svg{display:block;flex:none;width:19px;height:19px}
+@media(max-width:660px){.cz-profile button.cz-calendar{min-width:32px;width:32px;height:32px;min-height:32px}}
+/* Keep the shortcut with the mode links at the wrap points of the course header. */
+@media(42rem < width <= 59rem){
+  .catalog .modes:has(.cz-calendar){column-gap:.5rem}
+  .catalog .modes:has(.cz-calendar) > a{font-size:.87rem;padding-inline:.28rem}
+  .catalog:has(#page.overview) .modes:has(.cz-calendar) .course-brand{gap:.75rem}
+  .catalog:has(#page.overview) .modes:has(.cz-calendar) .brand{font-size:1.04rem;gap:.5rem}
+}
+@media(max-width:380px){
+  .catalog header .modes:has(.cz-calendar) > a{font-size:12px;padding-inline:2px}
+  .catalog .modes .cz-profile{gap:2px}
+  [data-book] header:has(.cz-calendar){gap:6px}
+  [data-book] header:has(.cz-calendar) .brand{font-size:14px;padding-left:5px}
+}
 [data-site=portfolio] .cz-profile .cz-edit-toggle[aria-pressed=true]{background:var(--cz-ink);color:#070b10}
 [data-site=portfolio] [data-copy-id]{overflow-wrap:anywhere}
 [data-site=portfolio] .cz-published{white-space:pre-line}

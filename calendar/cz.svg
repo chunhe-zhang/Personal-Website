@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 26" fill="none">
+  <defs>
+    <linearGradient id="tint" x1="0" x2=".85" y1="0" y2="1">
+      <stop stop-color="#95f6f0"/><stop offset=".49" stop-color="#90caff"/><stop offset="1" stop-color="#d4aaff"/>
+    </linearGradient>
+  </defs>
+  <path d="M17 4H3v18h14M23 4h14L23 22h14" stroke="url(#tint)" stroke-width="3.8" stroke-linejoin="bevel"/>
+</svg>

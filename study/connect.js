@@ -20,22 +20,21 @@ let message;
 function notice(s){ if(message)message.textContent=s; }
 function controls(auth,site) {
   const style=make('link',document.head);
-  style.rel='stylesheet';style.href=new URL('account.css?v=7',import.meta.url);
+  style.rel='stylesheet';style.href=new URL('account.css?v=8',import.meta.url);
   const user=auth.currentUser;
   const portfolio=site==='portfolio';
   const requested=!!user && sessionStorage.getItem('cz-edit-intent')===location.href;
   if(user)sessionStorage.removeItem('cz-edit-intent');
   const slot=$('#account-slot,header nav.top')||document.body;
   const root=make('div',slot,'','cz-profile'+(slot===document.body?' cz-fixed':''));
-  if (portfolio) {
-    const calendar=action(root,'',()=>{
-      if (!user) return openMenu('Calendar');
-      goCalendar();
-    },'cz-calendar');
-    calendar.setAttribute('aria-label','Calendar');
-    calendar.title='Calendar';
-    calendar.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.2m3.7 0h.2m3.7 0h.2M8 17.5h.2m3.7 0h.2"/></svg>';
-  }
+  // All pages using the shared account toolbar get the same calendar entry.
+  const calendar=action(root,'',()=>{
+    if (!user) return openMenu('Calendar');
+    goCalendar();
+  },'cz-calendar');
+  calendar.setAttribute('aria-label','Calendar');
+  calendar.title='Calendar';
+  calendar.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.2m3.7 0h.2m3.7 0h.2M8 17.5h.2m3.7 0h.2"/></svg>';
   const button=action(root,'',()=>openMenu(),'cz-launch');
   const book=!!document.documentElement.dataset.book;
   const intent=book||portfolio?'Edit this page':'Edit and sync';
@@ -45,7 +44,7 @@ function controls(auth,site) {
   else {
     button.classList.add('cz-guest');
     button.textContent='Edit';
-    // Older practice bundles can request a save. Only Edit may ask for login.
+    // Guest saves stay silent. Only Edit and Calendar may ask for login.
     document.addEventListener('study-request-save',event=>event.preventDefault());
   }
   const dialog=make('dialog',document.body,'','cz-modal');
