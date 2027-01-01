@@ -14,7 +14,7 @@ def card(slug, title, online):
     return f'''        <li class="company-card textbook">
           <img class="shelf-cover" src="assets/{slug}-cover.svg" width="360" height="216" alt="">
           <div class="card-body">
-            <h2>{name}</h2>
+            <h2 data-copy-id="concept.{slug}.title">{name}</h2>
             <a class="view-detail" href="{online}" aria-label="Read {name}">Read</a>
           </div>
         </li>'''

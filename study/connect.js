@@ -1,6 +1,6 @@
 import {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,getDocFromServer,doc} from './firebase.js';
 import {createStore} from './sync.js?v=2';
-import {corrections} from './edit.js?v=5';
+import {corrections} from './edit.js?v=6';
 const $=s=>document.querySelector(s);
 function make(tag,root,text='',cl=''){
   const el=document.createElement(tag);el.className=cl;el.textContent=text;
@@ -20,7 +20,7 @@ let message;
 function notice(s){ if(message)message.textContent=s; }
 function controls(auth,site) {
   const style=make('link',document.head);
-  style.rel='stylesheet';style.href=new URL('account.css?v=5',import.meta.url);
+  style.rel='stylesheet';style.href=new URL('account.css?v=6',import.meta.url);
   const user=auth.currentUser;
   const portfolio=site==='portfolio';
   const requested=!!user && sessionStorage.getItem('cz-edit-intent')===location.href;

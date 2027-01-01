@@ -69,7 +69,7 @@ export function editInline(entry,save) {
   let dialog;
   if (portfolio) {
     dialog=add(document.body,'dialog','','cz-portfolio-dialog');
-    const title=add(panel,'div','Edit text','cz-field-title');
+    const title=add(panel,'div',entry.contact?'Edit '+entry.contact.label:'Edit text','cz-field-title');
     title.id='cz-field-title';
     dialog.setAttribute('aria-labelledby',title.id);
     dialog.oncancel=e=>{e.preventDefault();close();};
@@ -84,11 +84,16 @@ export function editInline(entry,save) {
     return button;
   };
   const initial=applied??source;
-  const short=portfolio && node.matches('h1,h2,strong,#hero-sub,.hero-role span,.bio span,.card-role');
+  const short=portfolio && node.matches('h1,h2,strong,#hero-sub,.hero-role span,.bio span,.card-role,.contact-label,[data-contact]');
   const input=add(panel,'textarea','','cz-source');
   input.setAttribute('aria-label',code?'Published example':'Published text');
   input.maxLength=short?120:8000;
   input.value=initial;
+  if (entry.contact) {
+    input.spellcheck=false;
+    input.autocapitalize='off';
+    input.inputMode=({phone:'tel',email:'email'})[node.dataset.contact]||'url';
+  }
   if(code) { input.spellcheck=false;input.wrap='off';input.autocapitalize='off'; }
   const output=add(panel,'div','','cz-rendered');
   output.hidden=true;
@@ -119,6 +124,10 @@ export function editInline(entry,save) {
   }
   function togglePreview() {
     if(input.hidden) return showInput();
+    if (entry.contact && !entry.contact.destination(input.value.trim())) {
+      status.textContent=entry.contact.hint;
+      return;
+    }
     output.replaceChildren();
     const host=code?add(add(output,'pre'),'code'):add(output,'p');
     if(portfolio || (code && example))host.textContent=input.value;

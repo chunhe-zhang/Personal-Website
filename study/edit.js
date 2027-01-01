@@ -1,11 +1,12 @@
 import {collection,doc,onSnapshot,runTransaction,serverTimestamp} from './firebase.js';
-import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=2';
+import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=3';
 
 // Only plain text or example source can be published. The grader and private
 // submissions have no editing hooks. Never evaluate a remote update on arrival.
 export function corrections(db,site,canEdit,ui) {
   const path=collection(db,'sites',site,'corrections');
   const portfolio=site==='portfolio';
+  const tools=portfolio ? import('./portfolio.js?v=2') : null;
   const seen=new WeakMap(), entries=new Map(), cache=new Map();
   let editing=false, ready=false, added=false;
   const posts='#text [data-copy-id],.guide p,.guide li,.lesson-concepts > p,.worked-example > p,.example-heading h3,.example-question,.pitfall > span,#question-title,#question > p,html[data-site="python"] #question';
@@ -19,6 +20,12 @@ export function corrections(db,site,canEdit,ui) {
       else if (portfolio) entry.node.textContent=value;
       else renderSource(entry.node,value,entry.code);
       if (portfolio) {
+        if (entry.contact) {
+          const {link,destination}=entry.contact;
+          const href=destination(value);
+          if (href) link.setAttribute('href',href);
+          else link.removeAttribute('href');
+        }
         entry.node.classList.toggle('cz-published',value!==undefined);
         if (entry.node.id==='hero-sub') document.querySelector('#hero h1').textContent=entry.node.textContent;
       }
@@ -40,6 +47,7 @@ export function corrections(db,site,canEdit,ui) {
       const entry={node,base,example,portfolio,code:!!example||node.matches('pre code'),
         original:example?[]:[...node.childNodes].map(n=>n.cloneNode(true))};
       entry.source=entry.code||portfolio?base:sourceOf(node);
+      if (portfolio && node.dataset.contact) entry.contact=(await tools).contactField(node);
       seen.set(node,entry);
       const locationKey=example?.key || node.dataset.copyId || [context,node.tagName,n].join('/');
       const bytes=new TextEncoder().encode([site,locationKey,base].join('\n'));
@@ -57,7 +65,7 @@ export function corrections(db,site,canEdit,ui) {
     }
     if (portfolio && canEdit && entries.size && !added) {
       added=true;
-      const {portfolioControls}=await import('./portfolio.js?v=1');
+      const {portfolioControls}=await tools;
       portfolioControls(entries,seen,open,ui);
     }
   }
@@ -93,6 +101,7 @@ export function corrections(db,site,canEdit,ui) {
   function open(entry) {
     const initial=entry.applied;
     editInline(entry,async value=>{
+      if(entry.contact && !entry.contact.destination(value))throw Error(entry.contact.hint);
       if(!ready)throw Error('Waiting for the server. Try again when connected.');
       if(value!==null && entry.example)await entry.example.validate(value);
       const ref=doc(path,entry.id);

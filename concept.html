@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="portfolio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="cards.css?v=1">
   <link rel="stylesheet" href="learn.css?v=3">
   <link rel="stylesheet" href="shelves.css">
-  <script src="theme.js?v=10" defer></script>
+  <script src="theme.js?v=12" defer></script>
 </head>
 <body class="section-page" data-theme="violet">
   <div class="section-shell">
@@ -24,14 +24,14 @@
           </svg>
           Learn
         </a>
-        <h1 class="section-page-title" id="page-title">Concept</h1>
+        <h1 data-copy-id="concept.title" class="section-page-title" id="page-title">Concept</h1>
       </header>
       <ul class="company-cards textbooks">
         <!-- Books are refreshed by tools/refresh_textbooks.py. -->
         <li class="company-card textbook">
           <img class="shelf-cover" src="assets/modeling-cover.svg" width="360" height="216" alt="">
           <div class="card-body">
-            <h2>Database &amp; Data Modeling</h2>
+            <h2 data-copy-id="concept.modeling.title">Database &amp; Data Modeling</h2>
             <a class="view-detail" href="/Database-Data-Modeling/" aria-label="Read Database &amp; Data Modeling">Read</a>
           </div>
         </li>
@@ -39,7 +39,7 @@
         <li class="company-card textbook">
           <img class="shelf-cover" src="assets/sql-cover.svg" width="360" height="216" alt="">
           <div class="card-body">
-            <h2>SQL Concepts</h2>
+            <h2 data-copy-id="concept.sql.title">SQL Concepts</h2>
             <a class="view-detail" href="/SQL-Concepts/" aria-label="Read SQL Concepts">Read</a>
           </div>
         </li>

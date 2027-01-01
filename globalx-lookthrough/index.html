@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="portfolio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,8 +8,9 @@
   <title>Global X Look-through | What do you really own?</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23FF5A00'/%3E%3Cg fill='%23fff'%3E%3Cpolygon points='93,102 116,79 175,139 152,163'/%3E%3Cpolygon points='92,271 284,79 308,102 92,321'/%3E%3Cpolygon points='225,237 247,213 308,273 308,321'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=info3-20261018">
+  <script type="module" src="../study/account.js?v=6"></script>
 </head>
-<body>
+<body class="fund-explorer">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <g id="xpolys">
@@ -26,15 +27,16 @@
     <header class="bar">
       <a class="brand" href="./">
         <svg class="mark" viewBox="62 61 276 276" aria-hidden="true" focusable="false"><rect x="62" y="61" width="276" height="276" rx="34" fill="#FF5A00"/><use href="#xpolys" fill="#fff"/></svg>
-        <span>Look-through</span>
+        <span data-copy-id="globalx.brand">Look-through</span>
       </a>
-      <h1 class="headline">What do you really own?</h1>
-      <p class="intro">Follow a fund through leverage and other ETFs to the holdings underneath.</p>
+      <h1 class="headline" data-copy-id="globalx.title">What do you really own?</h1>
+      <p class="intro" data-copy-id="globalx.intro">Follow a fund through leverage and other ETFs to the holdings underneath.</p>
       <div class="bar-links">
         <span id="catalog-asof" class="asof"></span>
         <a href="https://github.com/chunhe-zhang" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://portal.azure.com/#home" target="_blank" rel="noopener noreferrer">Azure</a>
       </div>
+      <div id="account-slot"></div>
     </header>
 
     <aside class="side" aria-label="Find a fund">
@@ -45,7 +47,7 @@
       </div>
 
       <div id="region-chips" class="chips" role="group" aria-label="Filter by region"></div>
-      <label class="toggle"><input type="checkbox" id="only-data"><span>Only funds with holdings data</span></label>
+      <label class="toggle"><input type="checkbox" id="only-data"><span data-copy-id="globalx.toggle">Only funds with holdings data</span></label>
       <div id="quick" class="quick"></div>
 
       <ul id="fund-list" class="listbox" role="listbox" aria-label="Global X funds"></ul>
@@ -76,19 +78,19 @@
 
     <section id="holdings" class="holdings" aria-labelledby="holdings-title">
       <div class="sec-head">
-        <h2 id="holdings-title" class="sec-title">All positions</h2>
+        <h2 id="holdings-title" class="sec-title" data-copy-id="globalx.positions">All positions</h2>
         <p class="unit">% of fund NAV <span id="row-count"></span></p>
       </div>
       <ol id="rows" class="rows"></ol>
       <details class="about">
-        <summary>About this data</summary>
+        <summary><span data-copy-id="globalx.about">About this data</span></summary>
         <p id="about-reason" class="about-reason"></p>
-        <p>Partial snapshots only contain the holdings rows shown on the official public page, so they can leave out most of a fund’s portfolio. Available ETF layers are multiplied through without rescaling partial tables. Bonds, preferred shares, deposits and derivatives retain their asset type. Only ETF layers with missing child snapshots stay marked as untraced. Leverage can push exposure above 100% of NAV.</p>
+        <p data-copy-id="globalx.description">Partial snapshots only contain the holdings rows shown on the official public page, so they can leave out most of a fund’s portfolio. Available ETF layers are multiplied through without rescaling partial tables. Bonds, preferred shares, deposits and derivatives retain their asset type. Only ETF layers with missing child snapshots stay marked as untraced. Leverage can push exposure above 100% of NAV.</p>
       </details>
     </section>
 
     <footer class="foot">
-      <span>An educational data project built on public Global X pages.</span>
+      <span data-copy-id="globalx.footer">An educational data project built on public Global X pages.</span>
       <a href="https://www.globalx.ca/" target="_blank" rel="noopener noreferrer">Official Global X sources</a>
     </footer>
   </div>

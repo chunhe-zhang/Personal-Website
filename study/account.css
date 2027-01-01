@@ -127,3 +127,26 @@ html[data-site=portfolio] body{--cz-ink:var(--soft,#d8bcff)}
   [data-site=portfolio] body.cz-edit .cz-profile::before{content:none}
   [data-site=portfolio] .cz-profile button{font-size:13px}
 }
+[data-site=portfolio] .contact-link [data-contact]{min-width:0;overflow-wrap:anywhere}
+[data-site=portfolio] body.cz-edit .contact-link{cursor:text}
+[data-site=portfolio] body.cz-edit .contact-link:hover [data-contact]{outline:2px solid var(--cz-ink)}
+[data-site=portfolio] .learn-hub h2{max-width:100%}
+[data-site=portfolio] .learning-page .learn-heading{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)}
+@media(max-width:700px){[data-site=portfolio] .learning-page .learn-heading{grid-template-columns:minmax(0,1fr)}}
+/* The fund explorer uses its own light layout. Keep controls in the blue header. */
+html[data-site=portfolio] body.fund-explorer{--cz-ink:#9ddfff}
+.fund-explorer .bar #account-slot{flex:none}
+.fund-explorer #account-slot .cz-profile::before{display:none}
+.fund-explorer #account-slot button{background:#10295866;border-color:#ffffff60;color:#fff}
+.fund-explorer #account-slot button:hover,.fund-explorer #account-slot button[aria-pressed=true]{background:#fff;color:#183975}
+.fund-explorer.cz-edit :is(.side,.holdings,.foot){--cz-ink:#274fd5}
+.fund-explorer .bar .headline{min-width:0}
+@media(min-width:760px){
+  .fund-explorer .bar .headline{flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fund-explorer .bar :is(.bar-links,.brand){white-space:nowrap}
+}
+@media(min-width:760px) and (max-width:990px){.fund-explorer .bar .asof{display:none}}
+@media(max-width:759px){
+  .fund-explorer .bar #account-slot{margin-left:auto}
+  .fund-explorer .bar .bar-links{order:4;margin:0}
+}
