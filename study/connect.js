@@ -1,6 +1,6 @@
 import {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,getDocFromServer,doc} from './firebase.js';
 import {createStore} from './sync.js?v=2';
-import {corrections} from './edit.js?v=3';
+import {corrections} from './edit.js?v=4';
 const $=s=>document.querySelector(s);
 function make(tag,root,text='',cl=''){
   const el=document.createElement(tag);el.className=cl;el.textContent=text;
@@ -20,28 +20,30 @@ let message;
 function notice(s){ if(message)message.textContent=s; }
 function controls(auth,site) {
   const style=make('link',document.head);
-  style.rel='stylesheet';style.href=new URL('account.css?v=2',import.meta.url);
+  style.rel='stylesheet';style.href=new URL('account.css?v=4',import.meta.url);
   const user=auth.currentUser;
+  const requested=!!user && sessionStorage.getItem('cz-edit-intent')===location.href;
+  if(user)sessionStorage.removeItem('cz-edit-intent');
   const slot=$('#account-slot,header nav.top')||document.body;
   const root=make('div',slot,'','cz-profile'+(slot===document.body?' cz-fixed':''));
   const button=action(root,'',()=>openMenu(),'cz-launch');
   const book=!!document.documentElement.dataset.book;
-  const intent=book?'Edit this page':'Sync progress and code';
+  const intent=book?'Edit this page':'Edit and sync';
   button.title=user?'Account and sync':intent;
-  button.setAttribute('aria-label',button.title);
-  const badge=make('span',button,'','cz-badge');
-  if(user) badge.textContent=(user.displayName||user.email||'G').slice(0,1).toUpperCase();
+  button.setAttribute('aria-label',user?button.title:'Edit');
+  if(user)make('span',button,(user.displayName||user.email||'G').slice(0,1).toUpperCase(),'cz-badge');
   else {
-    const path=book?'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Zm10-10 4 4':
-      'M6 18H5a4 4 0 0 1 0-8 7 7 0 0 1 13.5-1.5A5 5 0 0 1 19 18h-1M12 20v-9m-4 4 4-4 4 4';
-    badge.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
-    document.addEventListener('study-request-save',e=>{e.preventDefault();openMenu('Save code');});
+    button.classList.add('cz-guest');
+    button.textContent='Edit';
+    // Older practice bundles can request a save. Only Edit may ask for login.
+    document.addEventListener('study-request-save',event=>event.preventDefault());
   }
   const dialog=make('dialog',document.body,'','cz-modal');
   dialog.setAttribute('aria-labelledby','cz-title');
   dialog.onkeydown=e=>e.stopPropagation();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
   const state={store:null,edit:null,editing:false,reload:false,status:'Connecting…'};
+  let toggleButton;
   function panel(title){
     dialog.replaceChildren();
     const box=make('div',dialog,'','cz-box');
@@ -54,7 +56,7 @@ function controls(auth,site) {
     return box;
   }
   function showSync(){
-    const s=$('.cz-state');if(s)s.textContent=state.status;
+    const s=$('.cz-state:not(.cz-view-only)');if(s)s.textContent=state.status;
     button.title=state.reload?'New study records available':state.status;
   }
   function refresh(){
@@ -76,14 +78,16 @@ function controls(auth,site) {
     const box=panel(user?'Account':reason);
     if(!user) {
       make('p',box,book?'Sign in with the site owner’s Google account to edit text and code.':
-        'Sign in to save your progress and code across devices. Guest changes stay in this tab.');
+        'Sign in to sync your progress and code. Only the site owner can edit published lessons.');
       action(box,'Continue with Google',async()=>{
         const provider=new GoogleAuthProvider();
         provider.setCustomParameters({prompt:'select_account'});
         try{
+          sessionStorage.setItem('cz-edit-intent',location.href);
           await signInWithPopup(auth,provider);
         }
         catch(e){
+          sessionStorage.removeItem('cz-edit-intent');
           if (e.code==='auth/popup-closed-by-user')return;
           notice(e.code==='auth/popup-blocked'?'Allow the Google sign-in popup and try again.':'Google sign-in is unavailable. Try again later.');
         }
@@ -95,6 +99,8 @@ function controls(auth,site) {
     if(state.reload)action(box,'Refresh to see updates',()=>location.reload(),'cz-main');
     if(state.canImport && state.store?.hasOld())action(box,'Import this browser’s progress',()=>importDialog());
     if(state.edit)action(box,state.editing?'Finish editing':'Edit page',()=>{dialog.close();state.edit();});
+    if(site && state.accessIssue) action(box,'Retry editor access',()=>location.reload());
+    if(site && state.viewer) make('div',box,'Published content is read only for this account.','cz-state cz-view-only');
     if(state.store)action(box,'Saved versions',versions);
     action(box,'Sign out',async()=>{state.store?.stop();await signOut(auth);});
   }
@@ -108,33 +114,28 @@ function controls(auth,site) {
     status(t){state.status=t;showSync();},
     refresh,
     sync(store){state.store=store;},
-    offerImport(){state.canImport=true;if(!dialog.open && state.store?.hasOld() && !sessionStorage.getItem('cz-offered')) {
+    offerImport(){state.canImport=true;if(requested && !dialog.open && state.store?.hasOld() && !sessionStorage.getItem('cz-offered')) {
       sessionStorage.setItem('cz-offered','1');importDialog();
     }},
+    readOnly(error){
+      state.viewer=error.code==='permission-denied';
+      state.accessIssue=!state.viewer;
+      if(dialog.open && dialog.querySelector('.cz-state'))openMenu();
+    },
     addEditor(toggle){
       state.edit=toggle;
+      toggleButton=action(root,'Edit',toggle,'cz-edit-toggle');
+      toggleButton.title='Click to edit text and code';
+      toggleButton.setAttribute('aria-pressed','false');
+      root.prepend(toggleButton);
+      if (requested) toggle();
       if(dialog.open && dialog.querySelector('.cz-state'))openMenu();
     },
     editing(flag){
       state.editing=flag;
-      root.querySelector('.cz-finish')?.remove();
-      if(flag)action(root,'Done',state.edit,'cz-finish');
-    },
-    editText(value,changed,save,code=false){
-      const box=panel(code?'Edit example code':'Edit text');
-      const text=make('textarea',box);
-      text.setAttribute('aria-label',code?'Published example':'Published text');
-      if(code){text.className='cz-source';text.wrap='off';text.spellcheck=false;}
-      text.value=value;text.maxLength=8000;text.focus();
-      make('p',box,'Everyone will see this change. The original PDF and personal drafts stay unchanged.');
-      action(box,'Publish change',async()=>{
-        if(!text.value.trim())return notice('Enter some text.');
-        if(text.value.length>8000)return notice('Keep the selection under 8,000 characters.');
-        notice(code?'Checking example…':'Publishing…');
-        await save(text.value);dialog.close();
-      },'cz-main');
-      if(changed)action(box,'Restore original',async()=>{await save(null);dialog.close();});
-      action(box,'Cancel',()=>dialog.close());
+      toggleButton.textContent=flag?'Done':'Edit';
+      toggleButton.title=flag?'Finish editing':'Show editable text and code';
+      toggleButton.setAttribute('aria-pressed',String(flag));
     }
   };
 }
@@ -172,7 +173,12 @@ export async function start(config){
       }
       if(site)corrections(db,site,true,ui);
       store.initialized.then(ui.offerImport);
-    },()=>{if(site)corrections(db,site,false,ui);});
+    },error=>{
+      if (site) {
+        ui.readOnly(error);
+        corrections(db,site,false,ui);
+      }
+    });
     await Promise.race([store.initialized,new Promise(resolve=>setTimeout(()=>{if(!store.loaded)ui.refresh();resolve();},2300))]);
   } else if(site)corrections(db,site,false,ui);
   return store?.records||null;

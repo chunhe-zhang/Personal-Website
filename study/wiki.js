@@ -1,0 +1,156 @@
+// The editor accepts only text, inline code and emphasis. No remote HTML, links or scripts.
+export function sourceOf(node) {
+  if (node.nodeType===Node.TEXT_NODE) return node.data;
+  const mark=({CODE:'`',STRONG:'**',B:'**',EM:'*',I:'*'})[node.tagName] || '';
+  return mark + Array.from(node.childNodes,sourceOf).join('') + mark;
+}
+function add(target,tag,content,style) {
+  const el=document.createElement(tag);
+  if (style) el.className=style;
+  if (content) el.textContent=content;
+  target.append(el);
+  return el;
+}
+export function renderSource(target,source,code) {
+  const out=document.createDocumentFragment();
+  const tokens=code ? /--[^\n]*|'(?:''|[^'])*'|\b[A-Z][A-Z_]+\b|\b\d+(?:\.\d+)?\b/g
+    : /`([^`\n]+)`|\*\*([^*\n]+)\*\*|(?<!\S)\*([^\s*][^*\n]*?)\*(?!\w)|\n/g;
+  let cursor=0;
+  for (const m of source.matchAll(tokens)) {
+    const token=m[0];
+    out.append(source.slice(cursor,m.index));
+    if (code) {
+      const color=token.startsWith('--')?'comment':token.startsWith("'")?'str':/^\d/.test(token)?'num':'kw';
+      add(out,'span',token,color);
+    } else if(token==='\n') add(out,'br');
+    else add(out,m[1]?'code':m[2]?'strong':'em',m[1]||m[2]||m[3]);
+    cursor=m.index+token.length;
+  }
+  out.append(source.slice(cursor));
+  target.replaceChildren(out);
+}
+
+export function attachPen(entry,open) {
+  const {node,example,code}=entry;
+  const target=example ? node.querySelector('.template-row strong') : code ? node.parentElement : node;
+  const label=example?'Edit example':code?'Edit code':'Edit paragraph';
+  const button=add(target,'button','',example?'cz-pen cz-edit-example':'cz-pen');
+  button.type='button';
+  button.title=example?'Edit public example':label;
+  button.setAttribute('aria-label',label);
+  button.onclick=event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    open(entry);
+  };
+  if (!example) node.dataset.adjust='';
+  entry.pen=button;
+}
+
+let current;
+export function editInline(entry,save) {
+  const {node,code,example,source,applied}=entry;
+  if (current?.panel.isConnected) {
+    if (current.entry===entry || current.dirty()) {
+      current.panel.scrollIntoView({block:'nearest'});
+      current.focus();
+      return;
+    }
+    current.close();
+  }
+  const block=code&&!example?node.parentElement:node;
+  const panel=document.createElement('div');
+  panel.className='cz-wiki';
+  panel.setAttribute('lang','en');
+  panel.dataset.kind=code?'code':'text';
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label',code?'Edit published code':'Edit published text');
+  const action=(host,name,run,cl)=>{
+    const button=add(host,'button',name,cl);
+    button.type='button';
+    button.onclick=run;
+    return button;
+  };
+  const initial=applied??source;
+  const input=add(panel,'textarea','','cz-source');
+  input.setAttribute('aria-label',code?'Published example':'Published text');
+  input.maxLength=8000;
+  input.value=initial;
+  if(code) { input.spellcheck=false;input.wrap='off';input.autocapitalize='off'; }
+  const output=add(panel,'div','','cz-rendered');
+  output.hidden=true;
+  const status=add(panel,'div','','cz-inline-status');
+  status.setAttribute('role','status');
+  const controls=add(panel,'div','','cz-wiki-actions');
+  const note=add(controls,'span','Public edit','cz-byline');
+  note.title=code?'Changes are visible to all readers. Your private drafts stay separate.':'Visible to all readers. Use `code` or **bold** for formatting.';
+  if (applied!==undefined) action(controls,'Restore original',()=>{
+    input.value=source;
+    showInput();
+    status.textContent='Save to restore the original.';
+  },'cz-revert');
+  const preview=action(controls,'Preview',togglePreview);
+  action(controls,'Cancel',close);
+  const publish=action(controls,'Save',commit,'cz-publish');
+  publish.title='Save for all readers (Ctrl/⌘ + S)';
+  publish.setAttribute('aria-keyshortcuts','Control+S Meta+S Control+Enter Meta+Enter');
+  let busy=false;
+  function resize() {
+    input.style.height='auto';
+    input.style.height=Math.min(Math.max(125,input.scrollHeight+3),Math.max(185,window.innerHeight*.55))+'px';
+  }
+  function focus() { (input.hidden?preview:input).focus({preventScroll:true}); }
+  function showInput() {
+    output.hidden=true;input.hidden=false;preview.textContent='Preview';
+    resize();focus();
+  }
+  function togglePreview() {
+    if(input.hidden) return showInput();
+    output.replaceChildren();
+    const host=code?add(add(output,'pre'),'code'):add(output,'p');
+    if(code && example)host.textContent=input.value;
+    else renderSource(host,input.value,code);
+    output.hidden=false;input.hidden=true;preview.textContent='Edit source';
+  }
+  function close() {
+    if (busy) return;
+    block.classList.remove('cz-replaced');
+    panel.remove();
+    if(current?.entry===entry)current=null;
+  }
+  async function commit() {
+    if(busy)return;
+    const value=input.value;
+    if(!value.trim()) {status.textContent='Enter some text.';return;}
+    if(value.length>8000) {status.textContent='Keep the edit under 8,000 characters.';return;}
+    if(value===initial)return close();
+    busy=true;
+    input.readOnly=true;
+    for (const button of panel.querySelectorAll('button'))button.disabled=true;
+    status.textContent=example?'Checking example…':'Publishing…';
+    try {
+      await save(value===source?null:value);
+      busy=false;
+      close();
+      block.scrollIntoView({block:'nearest'});
+      block.classList.add('cz-just-saved');
+      setTimeout(()=>block.classList.remove('cz-just-saved'),1300);
+    } catch(error) {
+      status.textContent=error.code?'Could not publish. Check your account and connection.':error.message;
+      busy=false;
+      input.readOnly=false;
+      for(const button of panel.querySelectorAll('button'))button.disabled=false;
+    }
+  }
+  panel.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if (e.key==='Escape') {e.preventDefault();if(input.hidden)showInput();else close();}
+    if ((e.key==='Enter'||e.key.toLowerCase()==='s') && (e.ctrlKey||e.metaKey)) {e.preventDefault();publish.click();}
+  });
+  input.oninput=()=>{status.textContent='';resize();};
+  current={entry,panel,focus,close,dirty:()=>busy||input.value!==initial};
+  block.after(panel);
+  block.classList.add('cz-replaced');
+  showInput();
+  panel.scrollIntoView({block:'nearest'});
+}

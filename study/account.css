@@ -8,9 +8,6 @@
 .cz-profile button{display:flex;align-items:center;justify-content:center;gap:8px;background:#101624de;color:var(--ui);border-radius:40px;padding:7px 14px}
 .cz-profile .cz-badge{display:grid;place-items:center}
 .cz-profile .cz-launch{padding:0;width:38px;height:38px}
-.cz-launch:has(svg){background:transparent;border-color:transparent;color:#b6c6d9}
-.cz-fixed .cz-launch:has(svg){color:#dfc8ff;background:#120d20a8}
-.cz-launch svg{width:20px;height:20px;display:block}
 .cz-new::after{content:"";background:var(--ui);width:8px;height:8px;position:absolute;border-radius:50%;transform:translate(13px,-13px)}
 .cz-profile button:hover,.cz-modal button:hover{border-color:var(--ui);color:var(--ui);background:#1b283a}
 .cz-modal{position:fixed;inset:0;width:min(390px,94vw);max-height:90dvh;margin:auto;background:#101824;border:1px solid var(--stroke);border-radius:20px;padding:0;box-shadow:0 28px 100px #0009;overflow:auto;color-scheme:dark}
@@ -27,16 +24,69 @@
 .cz-state{color:var(--ui)}.cz-notice{color:#ffcd89}.cz-notice:empty{display:none}
 .cz-modal textarea,.cz-modal select{box-sizing:border-box;resize:vertical;min-width:0;width:100%;background:#090f1b;border:1px solid #516179;border-radius:10px;padding:14px;color:#edf3ff;font:16px/1.6 system-ui,sans-serif}
 .cz-modal textarea{height:210px}
-.cz-modal:has(.cz-source){width:min(880px,95vw)}
-.cz-modal textarea.cz-source{height:clamp(190px,50dvh,540px);font:16px/1.6 Consolas,monospace;tab-size:4}
-.template-row .cz-edit-example{display:none}
-.cz-edit .template-row .cz-edit-example{display:inline-flex;align-items:center}
-.cz-edit .template-row:has(.cz-edit-example){flex-wrap:wrap}
-.cz-edit .template-row:has(.cz-edit-example)>button:not(.cz-edit-example){display:none}
-.cz-edit .template-row .cz-edit-example[data-adjust]{cursor:pointer}
-.cz-edit pre code[data-adjust]{display:block;min-height:34px}
-.cz-edit [data-adjust]{outline:1px dashed #96b9ff60;outline-offset:4px;border-radius:4px;cursor:text}
-.cz-edit [data-adjust]:hover{outline:2px solid #85dfff;background:#152536}
-@media(max-width:1100px){.cz-profile .cz-label{display:none}.cz-profile .cz-launch{padding:0}.cz-fixed{top:15px;right:14px}}
-@media(max-width:700px){.cz-profile .cz-finish{position:fixed;bottom:16px;right:16px;z-index:11}.modes .cz-profile{margin-left:0}.cz-box{padding:18px}}
-@media(max-width:400px){header:has(.cz-profile) #pdf{font-size:0;gap:0}header:has(.cz-profile) #pdf svg{display:block}#account-slot{margin-left:0}}
+/* One page control, with contextual actions that do not shift the content. */
+:root{--cz-ink:#66e2d1;--cz-pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5ZM14 6l4 4'/%3E%3C/svg%3E")}
+:root[data-book=modeling],:root:not([data-site],[data-book]){--cz-ink:#d2b3ff}
+:root[data-site=python]{--cz-ink:#ffd27a}
+.cz-profile :is(.cz-guest,.cz-edit-toggle){width:auto;background:transparent;color:#bdcce0;padding:6px 10px;min-height:36px;height:36px;gap:6px;border:1px solid transparent;border-radius:10px}
+.cz-profile :is(.cz-guest,.cz-edit-toggle)::before,body button.cz-pen::before{content:"";display:block;width:16px;height:16px;flex:none;background:currentColor;mask:var(--cz-pencil) center/contain no-repeat}
+.cz-profile .cz-edit-toggle[aria-pressed=true]{border-color:color-mix(in srgb,var(--cz-ink) 36%,transparent);color:var(--cz-ink);background:color-mix(in srgb,var(--cz-ink) 9%,transparent)}
+.cz-profile .cz-edit-toggle[aria-pressed=true]::before{width:11px;height:6px;mask:none;background:none;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+.cz-fixed .cz-guest{color:#d4c1e9;background:#110e1c99}
+[data-adjust]:not(pre code),.template-row strong:has(.cz-pen){position:relative}
+body button.cz-pen,.template-row strong button.cz-pen{box-sizing:border-box;display:grid;place-items:center;position:absolute;z-index:2;top:0;right:0;margin:0;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;color:var(--cz-ink);background:#142031;border:1px solid #344359;border-radius:9px;box-shadow:none;opacity:0;cursor:pointer;pointer-events:none;transition:opacity .12s}
+#text [data-adjust]>.cz-pen{left:-32px;right:auto;top:1px}
+#text [data-adjust]>.cz-pen::after{content:"";position:absolute;inset:-2px -6px -2px 0}
+#text pre>.cz-pen{top:12px;right:76px}
+#text pre:has(.cz-pen) code{padding-right:98px}
+.template-row strong button.cz-pen{top:50%;transform:translateY(-50%);left:auto;right:0}
+.template-row strong:has(.cz-pen){padding-inline-end:34px;min-width:0}
+.cz-edit [data-adjust]{cursor:text}
+.cz-edit [data-adjust]:hover{background:color-mix(in srgb,var(--cz-ink) 6%,transparent);border-radius:5px}
+body :is([data-adjust],pre,[data-public-example]):hover .cz-pen,body .cz-pen:focus-visible,body .cz-pen:hover,.cz-edit .template-row strong .cz-pen{opacity:1;pointer-events:auto}
+body button.cz-pen:is(:hover,:focus-visible){border-color:var(--cz-ink);background:#1c2b40}
+body .cz-replaced{display:none!important}
+body .cz-just-saved .cz-pen{opacity:1}
+body .cz-just-saved .cz-pen::before{width:12px;height:6px;mask:none;background:none;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+.cz-wiki{box-sizing:border-box;min-width:0;max-width:100%;width:100%;grid-column:1/-1;display:block;position:relative;margin:16px 0;padding:0;color:#e3edf8;background:#0e1725;border:1px solid color-mix(in srgb,var(--cz-ink) 65%,#1a2535);border-radius:13px;overflow:hidden;scroll-margin-block:90px 30px;text-align:left;letter-spacing:normal;box-shadow:0 5px 20px #02051026}
+.cz-wiki textarea.cz-source{box-sizing:border-box;display:block;width:100%;max-width:100%;padding:15px 18px;margin:0;background:#0a111c;font:400 17px/1.66 system-ui,sans-serif;letter-spacing:normal;color:#eef5ff;caret-color:var(--cz-ink);border:0;border-radius:0;box-shadow:none;outline:0;resize:vertical;min-height:105px;overflow:auto;scrollbar-width:thin;tab-size:4}
+.cz-wiki[data-kind=code] textarea.cz-source{font:400 16px/1.6 Consolas,monospace;white-space:pre}
+.cz-wiki [hidden]{display:none!important}
+.cz-wiki .cz-rendered{overflow:auto;max-height:55dvh;background:#0a111c}
+.cz-wiki .cz-rendered :is(pre,p){margin:0;padding:16px 18px;box-shadow:none;border:none;font-weight:400;overflow-wrap:anywhere}
+.cz-wiki .cz-rendered pre{white-space:pre;overflow:auto}
+.cz-wiki .cz-rendered pre code{padding:0;white-space:pre}
+.cz-inline-status{color:#f6cd8b;font:14px/1.4 system-ui;padding:8px 14px;overflow-wrap:anywhere}
+.cz-inline-status:empty{display:none}
+.cz-wiki-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 12px;border-top:1px solid #27364b;line-height:1.35}
+.cz-wiki-actions .cz-byline{margin-right:auto;color:#a6b8d2;font:500 13px/1.4 system-ui;padding:0 4px}
+.cz-wiki-actions button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:35px;font:600 14px/1.35 system-ui;letter-spacing:0;cursor:pointer;padding:6px 11px;color:#c4d1e3;background:transparent;border:0;border-radius:8px;box-shadow:none;white-space:nowrap}
+.cz-wiki-actions button:hover{background:#21314a;color:white}
+.cz-wiki-actions .cz-publish{min-width:74px;color:#071520;background:var(--cz-ink)}
+.cz-wiki-actions .cz-publish:hover{color:#071520;background:color-mix(in srgb,var(--cz-ink),white 18%)}
+.cz-wiki-actions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:1100px){.cz-profile .cz-label{display:none}.cz-profile .cz-launch:not(.cz-guest){padding:0}.cz-fixed{top:15px;right:14px}}
+@media(max-width:850px){
+  #text [data-adjust]>.cz-pen{left:auto;right:0}
+  #text pre>.cz-pen{right:9px;top:9px}
+  #text pre:has(.cz-pen) code{padding-right:0}
+  .cz-profile{gap:4px}
+  .cz-profile :is(.cz-guest,.cz-edit-toggle){padding:5px 6px}
+  .cz-wiki-actions{gap:3px;padding:7px}
+  .cz-wiki-actions button{font-size:13px;padding:6px 8px}
+  .cz-wiki-actions .cz-publish{min-width:60px}
+}
+@media(max-width:660px){
+  .cz-profile :is(.cz-guest,.cz-edit-toggle)::before{display:none}
+  .modes .cz-profile{margin-left:0}
+  .cz-profile .cz-launch:not(.cz-guest){min-width:32px;height:32px;width:32px}
+  .cz-wiki .cz-byline{flex-basis:100%;padding-bottom:4px}
+  .cz-wiki-actions{justify-content:flex-end}
+  header:has(.cz-profile) #pdf{font-size:0;gap:0}
+  header:has(.cz-profile) #pdf svg{display:block}
+  #account-slot{margin-left:0}
+  #text .cz-wiki textarea.cz-source{padding:11px 13px;font-size:16px}
+}
+@media(hover:none){
+  .cz-edit #text pre>.cz-pen{opacity:1;pointer-events:auto}
+}

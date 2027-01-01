@@ -1,19 +1,23 @@
 import {collection,doc,onSnapshot,runTransaction,serverTimestamp} from './firebase.js';
+import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=1';
 
 // Only plain text or example source can be published. The grader and private
 // submissions have no editing hooks. Never evaluate a remote update on arrival.
 export function corrections(db,site,canEdit,ui) {
   const path=collection(db,'sites',site,'corrections');
   const seen=new WeakMap(), entries=new Map(), cache=new Map();
-  let editing=false, ready=false;
+  let editing=false, ready=false, added=false;
   const posts='#text [data-copy-id],.guide p,.guide li,.lesson-concepts > p,.worked-example > p,.example-heading h3,.example-question,.pitfall > span,#question-title,#question > p,html[data-site="python"] #question';
   const restore=entry=>entry.node.replaceChildren(...entry.original.map(n=>n.cloneNode(true)));
   function display(entry) {
     const value=cache.get(entry.id);
     if (!entry.node.isConnected || entry.applied===value) return;
     if (entry.example) entry.example.apply(value??entry.base);
-    else if (value===undefined) restore(entry);
-    else entry.node.textContent=value;
+    else {
+      if (value===undefined) restore(entry);
+      else renderSource(entry.node,value,entry.code);
+      if (entry.pen && !entry.code) entry.node.append(entry.pen);
+    }
     entry.applied=value;
   }
   async function index() {
@@ -28,28 +32,28 @@ export function corrections(db,site,canEdit,ui) {
       const base=example?.base??node.textContent;
       const entry={node,base,example,code:!!example||node.matches('pre code'),
         original:example?[]:[...node.childNodes].map(n=>n.cloneNode(true))};
+      entry.source=entry.code?base:sourceOf(node);
       seen.set(node,entry);
       const locationKey=example?.key || node.dataset.copyId || [context,node.tagName,n].join('/');
       const bytes=new TextEncoder().encode([site,locationKey,base].join('\n'));
       entry.id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
       if (!node.isConnected) continue;
       entries.set(entry.id,entry);
-      if(canEdit && example){
-        const edit=document.createElement('button');
-        edit.type='button';edit.className='cz-edit-example';
-        edit.textContent='Edit example';edit.dataset.adjust='';
-        edit.hidden=!editing;
-        node.querySelector('.template-row').append(edit);
-        seen.set(edit,entry);
-      }else if(canEdit)node.dataset.adjust='';
       display(entry);
+      if (canEdit) {
+        attachPen(entry,open);
+        if (!added) {
+          added=true;
+          ui.addEditor(toggle);
+        }
+      }
     }
   }
   let timeout;
   function schedule(){clearTimeout(timeout);timeout=setTimeout(index,80)}
   const root=document.querySelector('#text,#page,#exercise');
   if(root) new MutationObserver(changes=>{
-    if(changes.some(c=>[...c.addedNodes].some(n=>n.nodeType===1 && !n.closest('.code-pane,.cm-editor,#output')))) schedule();
+    if(changes.some(c=>[...c.addedNodes].some(n=>n.nodeType===1 && !n.closest('.code-pane,.cm-editor,#output,.cz-wiki,.cz-pen')))) schedule();
   }).observe(root,{childList:true,subtree:true});
   index();
   onSnapshot(path,{includeMetadataChanges:true},snap=>{
@@ -65,19 +69,19 @@ export function corrections(db,site,canEdit,ui) {
   function toggle() {
     editing=!editing;
     document.body.classList.toggle('cz-edit',editing);
-    for(const button of document.querySelectorAll('.cz-edit-example'))button.hidden=!editing;
     ui.editing(editing);
   }
-  ui.addEditor(toggle);
   document.addEventListener('click',event=>{
-    if(!editing)return;
-    const node=event.target.closest('[data-adjust]'),entry=seen.get(node);
-    if(!entry)return;
+    if(!editing || event.target.closest('button,a,input,textarea,.cz-wiki'))return;
+    const entry=seen.get(event.target.closest('[data-adjust]'));
+    if(!entry || window.getSelection()?.toString())return;
     event.preventDefault();event.stopPropagation();
+    open(entry);
+  },true);
+  function open(entry) {
     const initial=entry.applied;
-    ui.editText(initial??entry.base,initial!==undefined,async value=>{
+    editInline(entry,async value=>{
       if(!ready)throw Error('Waiting for the server. Try again when connected.');
-      if(value===entry.base)value=null;
       if(value!==null && entry.example)await entry.example.validate(value);
       const ref=doc(path,entry.id);
       await runTransaction(db,async tx=>{
@@ -86,6 +90,12 @@ export function corrections(db,site,canEdit,ui) {
         if(value===null)tx.delete(ref);
         else tx.set(ref,{value,at:serverTimestamp()});
       });
-    },entry.code);
-  },true);
+      // A committed write can resolve just before the snapshot reaches this tab.
+      if (cache.get(entry.id)===initial) {
+        if (value===null) cache.delete(entry.id);
+        else cache.set(entry.id,value);
+        display(entry);
+      }
+    });
+  }
 }
