@@ -7,7 +7,10 @@
 .cz-profile button,.cz-modal button{box-sizing:border-box;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;text-transform:none;letter-spacing:normal;box-shadow:none;min-height:36px;min-width:36px;background:#141e2c;color:#ecf1fb;border:1px solid var(--stroke);border-radius:10px;padding:9px 14px}
 .cz-profile button{display:flex;align-items:center;justify-content:center;gap:8px;background:#101624de;color:var(--ui);border-radius:40px;padding:7px 14px}
 .cz-profile .cz-badge{display:grid;place-items:center}
-.cz-profile .cz-launch:not(:has(.cz-label)){padding:0}
+.cz-profile .cz-launch{padding:0;width:38px;height:38px}
+.cz-launch:has(svg){background:transparent;border-color:transparent;color:#b6c6d9}
+.cz-fixed .cz-launch:has(svg){color:#dfc8ff;background:#120d20a8}
+.cz-launch svg{width:20px;height:20px;display:block}
 .cz-new::after{content:"";background:var(--ui);width:8px;height:8px;position:absolute;border-radius:50%;transform:translate(13px,-13px)}
 .cz-profile button:hover,.cz-modal button:hover{border-color:var(--ui);color:var(--ui);background:#1b283a}
 .cz-modal{position:fixed;inset:0;width:min(390px,94vw);max-height:90dvh;margin:auto;background:#101824;border:1px solid var(--stroke);border-radius:20px;padding:0;box-shadow:0 28px 100px #0009;overflow:auto;color-scheme:dark}
@@ -24,8 +27,16 @@
 .cz-state{color:var(--ui)}.cz-notice{color:#ffcd89}.cz-notice:empty{display:none}
 .cz-modal textarea,.cz-modal select{box-sizing:border-box;resize:vertical;min-width:0;width:100%;background:#090f1b;border:1px solid #516179;border-radius:10px;padding:14px;color:#edf3ff;font:16px/1.6 system-ui,sans-serif}
 .cz-modal textarea{height:210px}
+.cz-modal:has(.cz-source){width:min(880px,95vw)}
+.cz-modal textarea.cz-source{height:clamp(190px,50dvh,540px);font:16px/1.6 Consolas,monospace;tab-size:4}
+.template-row .cz-edit-example{display:none}
+.cz-edit .template-row .cz-edit-example{display:inline-flex;align-items:center}
+.cz-edit .template-row:has(.cz-edit-example){flex-wrap:wrap}
+.cz-edit .template-row:has(.cz-edit-example)>button:not(.cz-edit-example){display:none}
+.cz-edit .template-row .cz-edit-example[data-adjust]{cursor:pointer}
+.cz-edit pre code[data-adjust]{display:block;min-height:34px}
 .cz-edit [data-adjust]{outline:1px dashed #96b9ff60;outline-offset:4px;border-radius:4px;cursor:text}
 .cz-edit [data-adjust]:hover{outline:2px solid #85dfff;background:#152536}
 @media(max-width:1100px){.cz-profile .cz-label{display:none}.cz-profile .cz-launch{padding:0}.cz-fixed{top:15px;right:14px}}
 @media(max-width:700px){.cz-profile .cz-finish{position:fixed;bottom:16px;right:16px;z-index:11}.modes .cz-profile{margin-left:0}.cz-box{padding:18px}}
-@media(max-width:400px){header:has(.cz-profile) #pdf{display:none}#account-slot{margin-left:auto}}
+@media(max-width:400px){header:has(.cz-profile) #pdf{font-size:0;gap:0}header:has(.cz-profile) #pdf svg{display:block}#account-slot{margin-left:0}}

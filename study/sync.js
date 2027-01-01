@@ -98,6 +98,7 @@ export function createStore(db, uid, status, refresh) {
       if (k.includes(':exercise:') && JSON.parse(v).passed) records.setItem(k.replace(':exercise:',':solved:'),'1');
     }
     localStorage.setItem(marker,'yes');
+    localStorage.setItem('cz-study:legacy-imported','1');
     refresh();flush();
   }
   function receive(e) {
