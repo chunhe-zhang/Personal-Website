@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16191e">
+<title>Calendar · Chunhe Zhang</title>
+<link rel="manifest" href="../app/manifest.webmanifest?v=2">
+<link rel="icon" href="./calendar.svg">
+<link rel="stylesheet" href="./calendar.css?v=1">
+</head>
+<body>
+  <section id="welcome">
+    <a class="return" href="../" data-back><i data-icon="back"></i>Chunhe Zhang</a>
+    <div class="gate">
+      <div class="mark" aria-hidden="true"></div>
+      <h1>Calendar</h1>
+      <p id="status" role="status">Opening your calendar…</p>
+      <button id="login" class="primary" hidden>Continue with Google</button>
+      <button id="retry" hidden>Try again</button>
+    </div>
+  </section>
+  <div id="app" hidden>
+    <header>
+      <div class="brand">
+        <a href="../" class="icon" data-back title="Back to site" aria-label="Back to site" data-icon="back"></a>
+        <span class="mark" aria-hidden="true"></span><strong id="name">Calendar</strong>
+      </div>
+      <div class="datebar">
+        <button class="icon" id="menu" data-icon="panel" title="Toggle mini calendar" aria-label="Toggle mini calendar"></button>
+        <button id="today">Today</button>
+        <button class="icon" id="prev" aria-label="Previous" data-icon="left"></button>
+        <button class="icon" id="next" aria-label="Next" data-icon="right"></button>
+        <h1 id="range"></h1>
+      </div>
+      <div class="tools">
+        <button id="search" class="icon" aria-label="Search" title="Search  /" data-icon="search"></button>
+        <label class="picker"><select id="view" aria-label="View"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select><i data-icon="down"></i></label>
+        <div class="switch">
+          <button id="calendar" class="icon" aria-label="Calendar" title="Calendar" data-icon="calendar"></button>
+          <button id="tasks" class="icon" aria-label="Tasks" title="Tasks" data-icon="task"></button>
+        </div>
+        <button class="icon" id="account" aria-label="Account"></button>
+      </div>
+    </header>
+    <main>
+      <aside id="mini">
+        <div class="mini-top"><h2></h2>
+          <button class="icon" id="mprev" data-icon="left" aria-label="Previous month"></button>
+          <button class="icon" id="mnext" data-icon="right" aria-label="Next month"></button>
+        </div>
+        <div id="dates"></div>
+      </aside>
+      <section id="board" aria-label="Schedule"></section>
+      <section id="list" hidden>
+        <div class="taskbox">
+          <h2>My tasks</h2>
+          <form id="quick"><button class="icon" data-icon="plus" aria-label="Add task"></button><input type="text" maxlength="200" autocomplete="off" placeholder="Add a task" aria-label="New task"></form>
+          <div id="todo"></div>
+          <details id="completed"><summary></summary><div></div></details>
+        </div>
+      </section>
+    </main>
+    <button id="create" class="icon" title="Create  C" aria-label="Create" data-icon="plus"></button>
+    <div id="network" role="status" hidden></div>
+    <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  </div>
+  <script type="module" src="./app.js?v=1"></script>
+</body></html>

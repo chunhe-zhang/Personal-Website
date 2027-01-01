@@ -97,6 +97,9 @@ html[data-site=portfolio] body{--cz-ink:var(--soft,#d8bcff)}
 [data-site=portfolio] .cz-profile{top:12px;right:16px}
 [data-site=portfolio] .cz-profile button{background:#060a0be6;border-color:color-mix(in srgb,var(--cz-ink) 28%,transparent);color:var(--cz-ink);border-radius:22px}
 [data-site=portfolio] .cz-profile button:hover{border-color:var(--cz-ink)}
+[data-site=portfolio] .cz-profile .cz-calendar{height:36px;width:36px;padding:0;flex:none}
+[data-site=portfolio] .cz-calendar svg{display:block;flex:none}
+@media(max-width:380px){[data-site=portfolio] .cz-profile .cz-calendar{min-width:32px;width:32px;height:32px;min-height:32px}}
 [data-site=portfolio] .cz-profile .cz-edit-toggle[aria-pressed=true]{background:var(--cz-ink);color:#070b10}
 [data-site=portfolio] [data-copy-id]{overflow-wrap:anywhere}
 [data-site=portfolio] .cz-published{white-space:pre-line}

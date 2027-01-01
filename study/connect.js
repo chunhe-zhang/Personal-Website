@@ -20,13 +20,22 @@ let message;
 function notice(s){ if(message)message.textContent=s; }
 function controls(auth,site) {
   const style=make('link',document.head);
-  style.rel='stylesheet';style.href=new URL('account.css?v=6',import.meta.url);
+  style.rel='stylesheet';style.href=new URL('account.css?v=7',import.meta.url);
   const user=auth.currentUser;
   const portfolio=site==='portfolio';
   const requested=!!user && sessionStorage.getItem('cz-edit-intent')===location.href;
   if(user)sessionStorage.removeItem('cz-edit-intent');
   const slot=$('#account-slot,header nav.top')||document.body;
   const root=make('div',slot,'','cz-profile'+(slot===document.body?' cz-fixed':''));
+  if (portfolio) {
+    const calendar=action(root,'',()=>{
+      if (!user) return openMenu('Calendar');
+      goCalendar();
+    },'cz-calendar');
+    calendar.setAttribute('aria-label','Calendar');
+    calendar.title='Calendar';
+    calendar.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.2m3.7 0h.2m3.7 0h.2M8 17.5h.2m3.7 0h.2"/></svg>';
+  }
   const button=action(root,'',()=>openMenu(),'cz-launch');
   const book=!!document.documentElement.dataset.book;
   const intent=book||portfolio?'Edit this page':'Edit and sync';
@@ -78,17 +87,20 @@ function controls(auth,site) {
   function openMenu(reason=intent) {
     const box=panel(user?'Account':reason);
     if(!user) {
-      make('p',box,portfolio?'Sign in with the site owner’s Google account to edit the portfolio.':
+      make('p',box,reason==='Calendar'?'Sign in to open your private calendar and tasks on any device.':
+        portfolio?'Sign in with the site owner’s Google account to edit the portfolio.':
         book?'Sign in with the site owner’s Google account to edit text and code.':
         'Sign in to sync your progress and code. Only the site owner can edit published lessons.');
       action(box,'Continue with Google',async()=>{
         const provider=new GoogleAuthProvider();
         provider.setCustomParameters({prompt:'select_account'});
         try{
-          sessionStorage.setItem('cz-edit-intent',location.href);
+          if(reason==='Calendar') openingCalendar=true;
+          else sessionStorage.setItem('cz-edit-intent',location.href);
           await signInWithPopup(auth,provider);
         }
         catch(e){
+          openingCalendar=false;
           sessionStorage.removeItem('cz-edit-intent');
           if (e.code==='auth/popup-closed-by-user')return;
           notice(e.code==='auth/popup-blocked'?'Allow the Google sign-in popup and try again.':'Google sign-in is unavailable. Try again later.');
@@ -130,7 +142,7 @@ function controls(auth,site) {
       toggleButton=action(root,'Edit',toggle,'cz-edit-toggle');
       toggleButton.title=portfolio?'Click to edit portfolio text':'Click to edit text and code';
       toggleButton.setAttribute('aria-pressed','false');
-      root.prepend(toggleButton);
+      button.before(toggleButton);
       if (requested) toggle();
       if(dialog.open && dialog.querySelector('.cz-state'))openMenu();
     },
@@ -141,6 +153,12 @@ function controls(auth,site) {
       toggleButton.setAttribute('aria-pressed',String(flag));
     }
   };
+}
+let openingCalendar=false;
+function goCalendar() {
+  openingCalendar=false;
+  sessionStorage.setItem('cz-calendar-back',location.pathname+location.search+location.hash);
+  location.assign(new URL('../calendar/',import.meta.url));
 }
 export async function start(config){
   const app=initializeApp(config);
@@ -153,7 +171,9 @@ export async function start(config){
   function changed() {
     if(auth.currentUser?.uid!==user?.uid){
       if(!user && auth.currentUser) document.dispatchEvent(new Event('study-before-login'));
-      store?.stop();location.reload();
+      store?.stop();
+      if (openingCalendar && auth.currentUser) goCalendar();
+      else location.reload();
     }
   }
   onAuthStateChanged(auth,changed);

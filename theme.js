@@ -55,4 +55,4 @@
 })();
 
 // The account menu is optional. Navigation works independently.
-import('./study/account.js?v=6').catch(() => {});
+import('./study/account.js?v=7').catch(() => {});
