@@ -49,7 +49,7 @@ export function attachPen(entry,open) {
 
 let current;
 export function editInline(entry,save) {
-  const {node,code,example,source,applied}=entry;
+  const {node,code,example,source,applied,portfolio}=entry;
   if (current?.panel.isConnected) {
     if (current.entry===entry || current.dirty()) {
       current.panel.scrollIntoView({block:'nearest'});
@@ -65,6 +65,18 @@ export function editInline(entry,save) {
   panel.dataset.kind=code?'code':'text';
   panel.setAttribute('role','group');
   panel.setAttribute('aria-label',code?'Edit published code':'Edit published text');
+  // Never put controls inside the portfolio's links or animated heading.
+  let dialog;
+  if (portfolio) {
+    dialog=add(document.body,'dialog','','cz-portfolio-dialog');
+    const title=add(panel,'div','Edit text','cz-field-title');
+    title.id='cz-field-title';
+    dialog.setAttribute('aria-labelledby',title.id);
+    dialog.oncancel=e=>{e.preventDefault();close();};
+    dialog.addEventListener('wheel',e=>e.stopPropagation());
+    for (const name of ['touchstart','touchmove','touchend']) dialog.addEventListener(name,e=>e.stopPropagation());
+    dialog.append(panel);
+  }
   const action=(host,name,run,cl)=>{
     const button=add(host,'button',name,cl);
     button.type='button';
@@ -72,9 +84,10 @@ export function editInline(entry,save) {
     return button;
   };
   const initial=applied??source;
+  const short=portfolio && node.matches('h1,h2,strong,#hero-sub,.hero-role span,.bio span,.card-role');
   const input=add(panel,'textarea','','cz-source');
   input.setAttribute('aria-label',code?'Published example':'Published text');
-  input.maxLength=8000;
+  input.maxLength=short?120:8000;
   input.value=initial;
   if(code) { input.spellcheck=false;input.wrap='off';input.autocapitalize='off'; }
   const output=add(panel,'div','','cz-rendered');
@@ -82,8 +95,8 @@ export function editInline(entry,save) {
   const status=add(panel,'div','','cz-inline-status');
   status.setAttribute('role','status');
   const controls=add(panel,'div','','cz-wiki-actions');
-  const note=add(controls,'span','Public edit','cz-byline');
-  note.title=code?'Changes are visible to all readers. Your private drafts stay separate.':'Visible to all readers. Use `code` or **bold** for formatting.';
+  const note=add(controls,'span',portfolio?'Visible to everyone':'Public edit','cz-byline');
+  note.title=portfolio?'Save to publish this text.':code?'Changes are visible to all readers. Your private drafts stay separate.':'Visible to all readers. Use `code` or **bold** for formatting.';
   if (applied!==undefined) action(controls,'Restore original',()=>{
     input.value=source;
     showInput();
@@ -97,7 +110,7 @@ export function editInline(entry,save) {
   let busy=false;
   function resize() {
     input.style.height='auto';
-    input.style.height=Math.min(Math.max(125,input.scrollHeight+3),Math.max(185,window.innerHeight*.55))+'px';
+    input.style.height=Math.min(Math.max(short?65:125,input.scrollHeight+3),Math.max(185,window.innerHeight*.55))+'px';
   }
   function focus() { (input.hidden?preview:input).focus({preventScroll:true}); }
   function showInput() {
@@ -108,21 +121,22 @@ export function editInline(entry,save) {
     if(input.hidden) return showInput();
     output.replaceChildren();
     const host=code?add(add(output,'pre'),'code'):add(output,'p');
-    if(code && example)host.textContent=input.value;
+    if(portfolio || (code && example))host.textContent=input.value;
     else renderSource(host,input.value,code);
     output.hidden=false;input.hidden=true;preview.textContent='Edit source';
   }
   function close() {
     if (busy) return;
+    if (dialog) {dialog.close();dialog.remove();}
     block.classList.remove('cz-replaced');
     panel.remove();
     if(current?.entry===entry)current=null;
   }
   async function commit() {
     if(busy)return;
-    const value=input.value;
+    const value=portfolio?input.value.trim():input.value;
     if(!value.trim()) {status.textContent='Enter some text.';return;}
-    if(value.length>8000) {status.textContent='Keep the edit under 8,000 characters.';return;}
+    if(value.length>input.maxLength) {status.textContent='Keep the edit within '+input.maxLength+' characters.';return;}
     if(value===initial)return close();
     busy=true;
     input.readOnly=true;
@@ -132,7 +146,7 @@ export function editInline(entry,save) {
       await save(value===source?null:value);
       busy=false;
       close();
-      block.scrollIntoView({block:'nearest'});
+      if (!portfolio) block.scrollIntoView({block:'nearest'});
       block.classList.add('cz-just-saved');
       setTimeout(()=>block.classList.remove('cz-just-saved'),1300);
     } catch(error) {
@@ -149,8 +163,13 @@ export function editInline(entry,save) {
   });
   input.oninput=()=>{status.textContent='';resize();};
   current={entry,panel,focus,close,dirty:()=>busy||input.value!==initial};
-  block.after(panel);
-  block.classList.add('cz-replaced');
+  if (dialog) {
+    if (short) panel.classList.add('cz-brief');
+    dialog.showModal();
+  } else {
+    block.after(panel);
+    block.classList.add('cz-replaced');
+  }
   showInput();
-  panel.scrollIntoView({block:'nearest'});
+  if (!dialog) panel.scrollIntoView({block:'nearest'});
 }

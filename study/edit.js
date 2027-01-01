@@ -1,10 +1,11 @@
 import {collection,doc,onSnapshot,runTransaction,serverTimestamp} from './firebase.js';
-import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=1';
+import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=2';
 
 // Only plain text or example source can be published. The grader and private
 // submissions have no editing hooks. Never evaluate a remote update on arrival.
 export function corrections(db,site,canEdit,ui) {
   const path=collection(db,'sites',site,'corrections');
+  const portfolio=site==='portfolio';
   const seen=new WeakMap(), entries=new Map(), cache=new Map();
   let editing=false, ready=false, added=false;
   const posts='#text [data-copy-id],.guide p,.guide li,.lesson-concepts > p,.worked-example > p,.example-heading h3,.example-question,.pitfall > span,#question-title,#question > p,html[data-site="python"] #question';
@@ -15,7 +16,12 @@ export function corrections(db,site,canEdit,ui) {
     if (entry.example) entry.example.apply(value??entry.base);
     else {
       if (value===undefined) restore(entry);
+      else if (portfolio) entry.node.textContent=value;
       else renderSource(entry.node,value,entry.code);
+      if (portfolio) {
+        entry.node.classList.toggle('cz-published',value!==undefined);
+        if (entry.node.id==='hero-sub') document.querySelector('#hero h1').textContent=entry.node.textContent;
+      }
       if (entry.pen && !entry.code) entry.node.append(entry.pen);
     }
     entry.applied=value;
@@ -24,15 +30,16 @@ export function corrections(db,site,canEdit,ui) {
     for (const [k,e] of entries) if (!e.node.isConnected) entries.delete(k);
     const params=new URLSearchParams(location.search);
     const context=document.querySelector('[data-lesson]')?.dataset.lesson || params.get('id') || params.get('topic') || '';
-    const all=[...document.querySelectorAll(posts), ...document.querySelectorAll('[data-public-example]')];
+    const all=portfolio ? [...document.querySelectorAll('[data-copy-id]')] :
+      [...document.querySelectorAll(posts), ...document.querySelectorAll('[data-public-example]')];
     for (const [n,node] of all.entries()) {
       if (seen.has(node)) continue;
       const example=node.studyExample;
       if (!example && (node.querySelector('a,button,input,textarea,pre,svg,table,br,.frac') || !node.textContent.trim())) continue;
-      const base=example?.base??node.textContent;
-      const entry={node,base,example,code:!!example||node.matches('pre code'),
+      const base=portfolio?node.textContent.trim().replace(/\s+/g,' '):example?.base??node.textContent;
+      const entry={node,base,example,portfolio,code:!!example||node.matches('pre code'),
         original:example?[]:[...node.childNodes].map(n=>n.cloneNode(true))};
-      entry.source=entry.code?base:sourceOf(node);
+      entry.source=entry.code||portfolio?base:sourceOf(node);
       seen.set(node,entry);
       const locationKey=example?.key || node.dataset.copyId || [context,node.tagName,n].join('/');
       const bytes=new TextEncoder().encode([site,locationKey,base].join('\n'));
@@ -40,13 +47,18 @@ export function corrections(db,site,canEdit,ui) {
       if (!node.isConnected) continue;
       entries.set(entry.id,entry);
       display(entry);
-      if (canEdit) {
+      if (canEdit && !portfolio) {
         attachPen(entry,open);
         if (!added) {
           added=true;
           ui.addEditor(toggle);
         }
       }
+    }
+    if (portfolio && canEdit && entries.size && !added) {
+      added=true;
+      const {portfolioControls}=await import('./portfolio.js?v=1');
+      portfolioControls(entries,seen,open,ui);
     }
   }
   let timeout;
@@ -65,7 +77,7 @@ export function corrections(db,site,canEdit,ui) {
       if(entry) display(entry);
     }
   },()=>{ready=false;});
-  if(!canEdit)return;
+  if(!canEdit || portfolio)return;
   function toggle() {
     editing=!editing;
     document.body.classList.toggle('cz-edit',editing);

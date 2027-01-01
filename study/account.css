@@ -90,3 +90,40 @@ body .cz-just-saved .cz-pen::before{width:12px;height:6px;mask:none;background:n
 @media(hover:none){
   .cz-edit #text pre>.cz-pen{opacity:1;pointer-events:auto}
 }
+
+/* Portfolio text is plain. Retain the page palette and the original link area outside Edit. */
+html[data-site=portfolio] body{--cz-ink:var(--soft,#d8bcff)}
+[data-site=portfolio] :is(.cz-profile,.cz-modal){--ui:var(--cz-ink)}
+[data-site=portfolio] .cz-profile{top:12px;right:16px}
+[data-site=portfolio] .cz-profile button{background:#060a0be6;border-color:color-mix(in srgb,var(--cz-ink) 28%,transparent);color:var(--cz-ink);border-radius:22px}
+[data-site=portfolio] .cz-profile button:hover{border-color:var(--cz-ink)}
+[data-site=portfolio] .cz-profile .cz-edit-toggle[aria-pressed=true]{background:var(--cz-ink);color:#070b10}
+[data-site=portfolio] [data-copy-id]{overflow-wrap:anywhere}
+[data-site=portfolio] .cz-published{white-space:pre-line}
+[data-site=portfolio] body.cz-edit .company-card .view-detail::before{pointer-events:none}
+[data-site=portfolio] body.cz-edit [data-copy-id]{cursor:text;pointer-events:auto;outline:1px dashed color-mix(in srgb,var(--cz-ink) 28%,transparent);outline-offset:3px;border-radius:4px}
+[data-site=portfolio] body.cz-edit [data-copy-id]:is(:hover,:focus-visible,.cz-just-saved){outline:2px solid var(--cz-ink)}
+[data-site=portfolio] .cz-edit .project-entry [data-copy-id]{display:block}
+[data-site=portfolio] .cz-edit .hero [data-copy-id]{position:relative}
+[data-site=portfolio] .cz-edit .coming-soon-text [data-copy-id]{max-width:90%}
+[data-site=portfolio] body.cz-edit .card-role{outline-offset:0}
+@media(hover:hover) and (pointer:fine){
+  [data-site=portfolio] body.cz-edit [data-copy-id]:not(:hover,:focus-visible,.cz-just-saved){outline-color:transparent}
+  [data-site=portfolio] body.cz-edit .cz-profile::before{content:"Click text to edit";font:500 13px/1.4 system-ui;color:var(--cz-ink);background:#070b10db;padding:6px 10px;border-radius:18px}
+}
+[data-site=portfolio] .cz-portfolio-dialog{display:none;position:fixed;box-sizing:border-box;inset:0;margin:auto;padding:0;border:0;border-radius:17px;width:min(620px,94vw);max-height:90dvh;overflow:auto;background:#0c1216;box-shadow:0 22px 80px #000a;color-scheme:dark}
+[data-site=portfolio] .cz-portfolio-dialog[open]{display:block}
+.cz-portfolio-dialog::backdrop{background:#050709b8}
+.cz-portfolio-dialog .cz-wiki{margin:0;border-radius:17px;background:#101719;border-color:color-mix(in srgb,var(--cz-ink) 42%,#14211f)}
+.cz-field-title{font:600 17px/1.4 system-ui;color:#f3f8ff;padding:14px 18px 13px}
+.cz-portfolio-dialog .cz-wiki textarea.cz-source,.cz-portfolio-dialog .cz-rendered{background:#080f12;font:16px/1.55 "Courier New",monospace}
+.cz-portfolio-dialog .cz-wiki .cz-rendered p{font:inherit;color:#f0f7fa;white-space:pre-line}
+.cz-portfolio-dialog .cz-brief textarea.cz-source{min-height:64px}
+.cz-portfolio-dialog .cz-wiki-actions{border-color:#253034}
+.cz-portfolio-dialog .cz-wiki-actions .cz-byline{color:#b5c2c7}
+@media(max-width:700px){
+  [data-site=portfolio] .cz-profile{top:10px;right:12px;gap:6px}
+  [data-site=portfolio] .cz-profile :is(.cz-edit-toggle,.cz-guest){padding:5px 11px}
+  [data-site=portfolio] body.cz-edit .cz-profile::before{content:none}
+  [data-site=portfolio] .cz-profile button{font-size:13px}
+}

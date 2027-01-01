@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="portfolio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css?v=20261018a">
   <link rel="stylesheet" href="front.css?v=2">
   <link rel="stylesheet" href="theme.css?v=21">
-  <script src="theme.js?v=7" defer></script>
+  <script src="theme.js?v=11" defer></script>
 </head>
 <body class="section-page" data-theme="green">
   <div class="section-shell">
@@ -18,18 +18,18 @@
         &larr; Back to Selected Projects
       </a>
 
-      <h1 class="selected-title" id="page-title">Scream</h1>
+      <h1 data-copy-id="td-scream.title" class="selected-title" id="page-title">Scream</h1>
 
       <div class="project-article">
-      <p class="article-lede">A modular workflow for the daily, weekly, ad-hoc and quarterly market-data requests that had outgrown separate scripts and manual handling.</p>
-      <p>Scream began as a small weekly database update. As request volume grew, the work expanded to include urgent setup requests, daily synchronization, large weekly uploads and quarterly re-uploads. Each instrument family came with its own rules, while inputs arrived in different formats and used inconsistent currency and instrument names across legacy systems.</p>
-      <p>I brought those paths into one framework with instrument-specific processing modules. The workflow normalizes incoming data with shared mapping tables, checks it against the master instrument list, and routes it through the right processing logic. For weekly uploads, it reads system error logs and removes already-existing tickers before the next attempt, preventing duplicate records from blocking an otherwise valid batch. Quarterly runs aggregate date-coded files, while defensive file naming prevents one request from overwriting another.</p>
+      <p class="article-lede" data-copy-id="td-scream.lede">A modular workflow for the daily, weekly, ad-hoc and quarterly market-data requests that had outgrown separate scripts and manual handling.</p>
+      <p data-copy-id="td-scream.body-1">Scream began as a small weekly database update. As request volume grew, the work expanded to include urgent setup requests, daily synchronization, large weekly uploads and quarterly re-uploads. Each instrument family came with its own rules, while inputs arrived in different formats and used inconsistent currency and instrument names across legacy systems.</p>
+      <p data-copy-id="td-scream.body-2">I brought those paths into one framework with instrument-specific processing modules. The workflow normalizes incoming data with shared mapping tables, checks it against the master instrument list, and routes it through the right processing logic. For weekly uploads, it reads system error logs and removes already-existing tickers before the next attempt, preventing duplicate records from blocking an otherwise valid batch. Quarterly runs aggregate date-coded files, while defensive file naming prevents one request from overwriting another.</p>
       <figure class="flowchart-figure">
         <img src="assets/scream-original.png" loading="lazy" decoding="async" width="1246" height="1104" alt="Flowchart: daily, weekly, ad-hoc and quarterly sources are classified, normalized, validated against reference data, then safely queued for upload and reconciliation.">
       </figure>
-      <p>A shared submission queue connects these modules, while duplicate scrubbing and versioned output files protect the handoff into downstream systems. The quarterly path also handles freeze periods and full refreshes for equity, index, basket and equity-volatility data, so the same platform can serve routine updates and larger reconciliation cycles.</p>
-      <p>The combined workflow saves roughly 30 minutes each day, 30 minutes each week and two hours per quarterly cycle. It also reduced new-hire training from three weeks to one. The shared currency and instrument mappings now serve as reusable building blocks for other operational tools.</p>
-      <p class="article-tags">Python · Data parsing · Instrument mapping · Reconciliation · Batch uploads · File versioning</p>
+      <p data-copy-id="td-scream.body-3">A shared submission queue connects these modules, while duplicate scrubbing and versioned output files protect the handoff into downstream systems. The quarterly path also handles freeze periods and full refreshes for equity, index, basket and equity-volatility data, so the same platform can serve routine updates and larger reconciliation cycles.</p>
+      <p data-copy-id="td-scream.body-4">The combined workflow saves roughly 30 minutes each day, 30 minutes each week and two hours per quarterly cycle. It also reduced new-hire training from three weeks to one. The shared currency and instrument mappings now serve as reusable building blocks for other operational tools.</p>
+      <p class="article-tags" data-copy-id="td-scream.tags">Python · Data parsing · Instrument mapping · Reconciliation · Batch uploads · File versioning</p>
       </div>
     </main>
     <nav class="navigation" aria-label="Main navigation">

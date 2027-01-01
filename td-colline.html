@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="portfolio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css?v=20261018a">
   <link rel="stylesheet" href="front.css?v=2">
   <link rel="stylesheet" href="theme.css?v=21">
-  <script src="theme.js?v=7" defer></script>
+  <script src="theme.js?v=11" defer></script>
 </head>
 <body class="section-page" data-theme="green">
   <div class="section-shell">
@@ -18,18 +18,18 @@
         &larr; Back to Selected Projects
       </a>
 
-      <h1 class="selected-title" id="page-title">Colline</h1>
+      <h1 data-copy-id="td-colline.title" class="selected-title" id="page-title">Colline</h1>
 
       <div class="project-article">
-      <p class="article-lede">A browser-driven reconciliation pipeline that brought a previously automated market-data workflow back after Internet Explorer was retired.</p>
-      <p>The Colline process compares data in a target web portal with internal market-data records. When Internet Explorer was decommissioned in 2022, the legacy automation stopped working and the team had to return to manual extraction, reconciliation and correction. The task was a chance to replace the brittle browser dependency with a workflow that could run in current browsers.</p>
-      <p>I built the pipeline with Selenium Basic and made it compatible with Google Chrome and Microsoft Edge. It starts by collecting the required Bloomberg and Refinitiv inputs, filling gaps in the source data, and scraping the target Colline records. The two datasets are then reconciled to identify exactly which entries need attention. Verified changes are sent back to the portal through browser automation, and a second download checks that the resulting records match the expected state.</p>
+      <p class="article-lede" data-copy-id="td-colline.lede">A browser-driven reconciliation pipeline that brought a previously automated market-data workflow back after Internet Explorer was retired.</p>
+      <p data-copy-id="td-colline.body-1">The Colline process compares data in a target web portal with internal market-data records. When Internet Explorer was decommissioned in 2022, the legacy automation stopped working and the team had to return to manual extraction, reconciliation and correction. The task was a chance to replace the brittle browser dependency with a workflow that could run in current browsers.</p>
+      <p data-copy-id="td-colline.body-2">I built the pipeline with Selenium Basic and made it compatible with Google Chrome and Microsoft Edge. It starts by collecting the required Bloomberg and Refinitiv inputs, filling gaps in the source data, and scraping the target Colline records. The two datasets are then reconciled to identify exactly which entries need attention. Verified changes are sent back to the portal through browser automation, and a second download checks that the resulting records match the expected state.</p>
       <figure class="flowchart-figure">
         <img src="assets/colline-original.png" loading="lazy" decoding="async" width="1392" height="1176" alt="Flowchart: collect source data, scrape Colline, reconcile records, apply corrections when needed, then download and verify the final state.">
       </figure>
-      <p>The closed-loop check matters because a successful browser action alone does not prove that the portal stored the intended value. By downloading the updated data and reconciling it again, the workflow confirms the result before the run is treated as complete.</p>
-      <p>The pipeline saves about 60 minutes each month and became the team's first web-scraping workflow for a static site. It also gave later browser automation work a practical pattern for extraction, controlled updates and post-run validation.</p>
-      <p class="article-tags">Selenium Basic · Chrome · Microsoft Edge · Bloomberg · Refinitiv · Data reconciliation</p>
+      <p data-copy-id="td-colline.body-3">The closed-loop check matters because a successful browser action alone does not prove that the portal stored the intended value. By downloading the updated data and reconciling it again, the workflow confirms the result before the run is treated as complete.</p>
+      <p data-copy-id="td-colline.body-4">The pipeline saves about 60 minutes each month and became the team's first web-scraping workflow for a static site. It also gave later browser automation work a practical pattern for extraction, controlled updates and post-run validation.</p>
+      <p class="article-tags" data-copy-id="td-colline.tags">Selenium Basic · Chrome · Microsoft Edge · Bloomberg · Refinitiv · Data reconciliation</p>
       </div>
     </main>
     <nav class="navigation" aria-label="Main navigation">

@@ -1,6 +1,6 @@
 import {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,getDocFromServer,doc} from './firebase.js';
 import {createStore} from './sync.js?v=2';
-import {corrections} from './edit.js?v=4';
+import {corrections} from './edit.js?v=5';
 const $=s=>document.querySelector(s);
 function make(tag,root,text='',cl=''){
   const el=document.createElement(tag);el.className=cl;el.textContent=text;
@@ -20,15 +20,16 @@ let message;
 function notice(s){ if(message)message.textContent=s; }
 function controls(auth,site) {
   const style=make('link',document.head);
-  style.rel='stylesheet';style.href=new URL('account.css?v=4',import.meta.url);
+  style.rel='stylesheet';style.href=new URL('account.css?v=5',import.meta.url);
   const user=auth.currentUser;
+  const portfolio=site==='portfolio';
   const requested=!!user && sessionStorage.getItem('cz-edit-intent')===location.href;
   if(user)sessionStorage.removeItem('cz-edit-intent');
   const slot=$('#account-slot,header nav.top')||document.body;
   const root=make('div',slot,'','cz-profile'+(slot===document.body?' cz-fixed':''));
   const button=action(root,'',()=>openMenu(),'cz-launch');
   const book=!!document.documentElement.dataset.book;
-  const intent=book?'Edit this page':'Edit and sync';
+  const intent=book||portfolio?'Edit this page':'Edit and sync';
   button.title=user?'Account and sync':intent;
   button.setAttribute('aria-label',user?button.title:'Edit');
   if(user)make('span',button,(user.displayName||user.email||'G').slice(0,1).toUpperCase(),'cz-badge');
@@ -77,7 +78,8 @@ function controls(auth,site) {
   function openMenu(reason=intent) {
     const box=panel(user?'Account':reason);
     if(!user) {
-      make('p',box,book?'Sign in with the site owner’s Google account to edit text and code.':
+      make('p',box,portfolio?'Sign in with the site owner’s Google account to edit the portfolio.':
+        book?'Sign in with the site owner’s Google account to edit text and code.':
         'Sign in to sync your progress and code. Only the site owner can edit published lessons.');
       action(box,'Continue with Google',async()=>{
         const provider=new GoogleAuthProvider();
@@ -114,18 +116,19 @@ function controls(auth,site) {
     status(t){state.status=t;showSync();},
     refresh,
     sync(store){state.store=store;},
-    offerImport(){state.canImport=true;if(requested && !dialog.open && state.store?.hasOld() && !sessionStorage.getItem('cz-offered')) {
+    offerImport(){state.canImport=true;if(!portfolio && requested && !dialog.open && state.store?.hasOld() && !sessionStorage.getItem('cz-offered')) {
       sessionStorage.setItem('cz-offered','1');importDialog();
     }},
     readOnly(error){
       state.viewer=error.code==='permission-denied';
       state.accessIssue=!state.viewer;
+      if(requested && portfolio && !dialog.open)openMenu();
       if(dialog.open && dialog.querySelector('.cz-state'))openMenu();
     },
     addEditor(toggle){
       state.edit=toggle;
       toggleButton=action(root,'Edit',toggle,'cz-edit-toggle');
-      toggleButton.title='Click to edit text and code';
+      toggleButton.title=portfolio?'Click to edit portfolio text':'Click to edit text and code';
       toggleButton.setAttribute('aria-pressed','false');
       root.prepend(toggleButton);
       if (requested) toggle();
@@ -134,7 +137,7 @@ function controls(auth,site) {
     editing(flag){
       state.editing=flag;
       toggleButton.textContent=flag?'Done':'Edit';
-      toggleButton.title=flag?'Finish editing':'Show editable text and code';
+      toggleButton.title=flag?'Finish editing':portfolio?'Edit portfolio text':'Show editable text and code';
       toggleButton.setAttribute('aria-pressed',String(flag));
     }
   };
