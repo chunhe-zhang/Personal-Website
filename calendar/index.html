@@ -7,7 +7,7 @@
 <title>Calendar · Chunhe Zhang</title>
 <link rel="manifest" href="../app/manifest.webmanifest?v=2">
 <link rel="icon" href="./cz.svg">
-<link rel="stylesheet" href="./calendar.css?v=5">
+<link rel="stylesheet" href="./calendar.css?v=6">
 <script defer src="../release.js?v=3"></script>
 </head>
 <body>
@@ -25,24 +25,30 @@
       <svg class="sky" viewBox="0 0 1600 96" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="spectrum">
-            <stop stop-color="#4ebeff" stop-opacity="0"/>
-            <stop offset=".22" stop-color="#65dcff" stop-opacity=".48"/>
-            <stop offset=".42" stop-color="#589aff" stop-opacity=".09"/>
-            <stop offset=".51" stop-color="#838cff" stop-opacity="0"/>
-            <stop offset=".68" stop-color="#a191ff" stop-opacity=".45"/>
-            <stop offset=".82" stop-color="#cd93ff" stop-opacity=".22"/>
-            <stop offset="1" stop-color="#808cff" stop-opacity="0"/>
+            <stop stop-color="#388dff"/>
+            <stop offset=".30" stop-color="#61e2ff"/>
+            <stop offset=".46" stop-color="#588bff"/>
+            <stop offset=".68" stop-color="#ba95ff"/>
+            <stop offset="1" stop-color="#8a78ff"/>
           </linearGradient>
-          <path id="orbit" d="M110 103 C405 -44 423 113 635 81 S987 -42 1156 29 S1345 101 1490 19"/>
+          <!-- Each path extends past the viewport by at least one full wave. -->
+          <path id="orbit" d="M0 48 q100 -78 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0"/>
+          <path id="swell" d="M0 48 q150 74 300 0 t300 0 t300 0 t300 0 t300 0 t300 0 t300 0 t300 0"/>
+          <mask id="tide" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="96" stroke="white" fill="none">
+            <g class="ribbon" stroke-width="1.25">
+              <use href="#orbit" opacity=".81"/>
+              <use href="#orbit" transform="translate(0 9) scale(1 .87)" opacity=".61"/>
+              <use href="#orbit" transform="translate(0 18) scale(1 .74)" opacity=".46"/>
+              <use href="#orbit" transform="translate(0 27) scale(1 .61)" opacity=".32"/>
+              <use href="#orbit" transform="translate(0 36) scale(1 .48)" opacity=".2"/>
+            </g>
+            <g class="undertow" stroke-width="1.15">
+              <use href="#swell" opacity=".56"/>
+              <use href="#swell" transform="translate(0 5) scale(1 .84)" opacity=".28"/>
+            </g>
+          </mask>
         </defs>
-        <g stroke="url(#spectrum)" stroke-width=".9" fill="none">
-          <use href="#orbit"/>
-          <use href="#orbit" transform="translate(0 10) scale(1 .84)" opacity=".72"/>
-          <use href="#orbit" transform="translate(0 20) scale(1 .68)" opacity=".56"/>
-          <use href="#orbit" transform="translate(0 30) scale(1 .52)" opacity=".37"/>
-          <use href="#orbit" transform="translate(0 40) scale(1 .36)" opacity=".23"/>
-          <path d="M110 15 C402 155 493 -34 721 5 S1123 147 1490 29" opacity=".68"/>
-        </g>
+        <rect width="1600" height="96" fill="url(#spectrum)" mask="url(#tide)"/>
       </svg>
       <div class="brand">
         <a class="return" href="../" data-back aria-label="Back to personal website"><i data-icon="back"></i><img src="./cz.svg" alt=""></a>

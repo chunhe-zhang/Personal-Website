@@ -43,13 +43,19 @@ header,.brand,.datebar,.jump,.period-nav,.tools,.switch,.picker,.mini-top,.modhe
 header{
  position:relative;isolation:isolate;flex:none;min-height:clamp(80px,8.6dvh,96px);
  padding:0 clamp(18px,1.7vw,36px);gap:clamp(14px,1.5vw,32px);
- background:radial-gradient(ellipse 23% 105% at 33% 66%,#1a8fd527,transparent),
-            radial-gradient(ellipse 24% 104% at 66% 32%,#8b6dff29,transparent);
+ background:radial-gradient(ellipse 22% 100% at 32% 58%,#168fd643,transparent),
+            radial-gradient(ellipse 22% 100% at 68% 42%,#8961ff46,transparent);
 }
 .sky{
  position:absolute;inset:0;z-index:-1;width:100%;height:100%;
- mask-image:linear-gradient(90deg,transparent 14%,black 31%,transparent 45% 55%,black 69%,transparent 86%);
+ mask-image:linear-gradient(90deg,transparent 17%,black 30% 33%,transparent 40% 60%,black 67% 70%,transparent 83%);
 }
+@media(prefers-reduced-motion:no-preference){
+ .sky .ribbon{animation:current 23s linear infinite}
+ .sky .undertow{animation:countercurrent 42s linear infinite}
+}
+@keyframes current{from{transform:translateX(-400px)}to{transform:translateX(0)}}
+@keyframes countercurrent{to{transform:translateX(-600px)}}
 .brand{gap:14px;flex:none}
 .brand strong,.gate h1{
  font-weight:690;letter-spacing:-.048em;color:var(--ink);
@@ -59,7 +65,7 @@ header{
 .brand strong{font-size:clamp(15px,1.1vw,19px);font-weight:720;letter-spacing:.115em;text-transform:uppercase}
 .datebar{gap:4px;flex:1}
 .period-nav{position:absolute;left:50%;transform:translateX(-50%)}
-.period-nav .icon{background:#0d172992;border:1px solid #9cbaff33;color:#c8dfff}
+.period-nav .icon{background:#101c31;border:1px solid #9cbaff33;color:#c8dfff}
 .period-nav .icon:hover{background:#253755;color:white}
 #range{font-size:clamp(22px,1.78vw,30px);letter-spacing:-.042em;font-weight:660;line-height:1.2;white-space:nowrap;min-width:10.3em;margin-inline:10px;text-align:center}
 #range span{font-weight:430;color:#b6c3e2}
@@ -244,6 +250,7 @@ dialog textarea{resize:vertical}
  .ruler span{right:8px}
 }
 @media(min-width:761px) and (max-width:940px){
+ .sky{mask-image:linear-gradient(90deg,transparent 12%,black 25%,transparent 32% 56%,black 65%,transparent 83%)}
  .brand strong{display:none}
  .return{height:36px;gap:4px;padding:0 10px 0 7px}
  .datebar .icon{width:32px;height:32px;min-height:32px}
@@ -258,7 +265,7 @@ dialog textarea{resize:vertical}
  :root{--rail:56px;--focus-width:1fr}
  header{padding:8px 10px;flex-wrap:wrap;gap:4px;min-height:60px}
  .brand{gap:10px}.brand strong{font-size:12px;letter-spacing:.08em}
- .sky{opacity:.44}
+ .sky{opacity:.55;mask-image:linear-gradient(90deg,transparent 10%,black 26%,transparent 37% 72%,black 83%,transparent 96%)}
  .return{gap:4px;height:34px;padding:0 10px 0 7px}
  .return img{width:24px}.return svg{width:17px}
  .tools{gap:5px}.tools .icon,.switch .icon,.icon{width:32px;height:32px;min-height:32px}
@@ -292,6 +299,9 @@ dialog textarea{resize:vertical}
  dialog{padding:15px}.fields{gap:8px}
  .fields input{padding:8px 5px;font-size:13px}
  .more{font-size:10px;padding:0 2px}
+}
+@media(max-width:480px){
+ .sky{mask-image:linear-gradient(90deg,transparent 12%,black 28%,transparent 39% 76%,black 87%,transparent 98%)}
 }
 @media (max-width:480px),(pointer:coarse){
  .palette{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 0;justify-items:center}

@@ -322,5 +322,15 @@
     ],
     "title": "A clearer week at a glance",
     "note": "Use the centered date controls to browse, or select a day to widen its column. Events show just their titles, with the current time marked on the left. Hover at the left edge or tap the panel button to open the mini calendar."
+  },
+  {
+    "version": "v2.6.1",
+    "id": "calendar-flowing-header",
+    "date": "2027-01-02",
+    "areas": [
+      "Calendar"
+    ],
+    "title": "Gentle motion in the calendar header",
+    "note": "Blue and violet waves now flow behind the calendar controls. The date stays clear and the waves stay still when your device requests reduced motion."
   }
 ]
