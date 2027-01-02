@@ -287,5 +287,20 @@
     ],
     "title": "Python examples, textbook diagrams and site-wide release notes",
     "note": "See short examples and results for all 36 Python lessons. Return to the lesson from the exercise header, expand the new diagrams in both books, and open the changelog from any page."
+  },
+  {
+    "version": "v2.4.1",
+    "id": "unified-version-position",
+    "date": "2027-01-01",
+    "areas": [
+      "Portfolio",
+      "Projects",
+      "Calendar",
+      "SQL Live Coding",
+      "Python Live Coding",
+      "Concept"
+    ],
+    "title": "One place for the version number",
+    "note": "Open the changelog from the lower-left corner on every page. The version stays in place as you scroll and highlights on hover or keyboard focus."
   }
 ]

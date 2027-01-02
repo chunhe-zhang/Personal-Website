@@ -3,72 +3,24 @@
   // One ledger and dialog for every independent Pages deployment.
   const home = document.body.classList.contains('intro');
   const base = new URL('/Personal-Website/', location.href);
-  const calendar = document.querySelector('#welcome + #app');
-  const host = document.createElement('cz-version');
-  const root = home ? document.body : host.attachShadow({mode:'open'});
+  // Keep the launcher outside navigation, scrolling panels and sign-in controls.
+  const root = home ? document.body :
+    document.body.appendChild(document.createElement('cz-version')).attachShadow({mode:'open'});
   if (!home) {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = new URL('release.css?v=2', base);
-    root.append(css);
-    const layout = document.createElement('style');
-    layout.textContent = `
-      @media(max-width:1050px) {
-        :is(nav.top,#account-slot) .cz-profile:has(cz-version) {
-          display:grid; grid-auto-flow:column; grid-template-rows:auto auto;
-          grid-template-columns:auto auto; row-gap:0; justify-items:center;
-        }
-        :is(nav.top,#account-slot) .cz-profile:has(cz-version):has(.cz-edit-toggle) {grid-template-columns:auto auto auto}
-        .cz-profile:has(cz-version) > button {grid-row:1}
-        .cz-profile > cz-version {grid-row:2; grid-column:1/-1; justify-self:center}
-      }
-      @media(max-width:360px) {
-        nav.top.modes .cz-profile:has(cz-version):has(.cz-edit-toggle) {
-          display:flex; flex-basis:100%; justify-content:center; gap:8px; padding-block:4px;
-        }
-      }`;
-    document.head.append(layout);
-    const mount = () => {
-      if (calendar) {
-        host.setAttribute('calendar', '');
-        const welcome = document.querySelector('#welcome');
-        host.toggleAttribute('floating', !welcome.hidden);
-        const slot = welcome.hidden ? document.querySelector('.version-slot') : welcome;
-        if (host.parentNode !== slot) slot.append(host);
-        return;
-      }
-      const toolbar = document.querySelector('.cz-profile');
-      const target = toolbar || document.querySelector('#account-slot, header nav.top') || document.body;
-      host.toggleAttribute('floating', target === document.body);
-      host.toggleAttribute('compact', !!target.closest('nav.top, #account-slot'));
-      if (target !== host.parentNode) {
-        const modal = root.querySelector('dialog[open]');
-        if (modal) {
-          modal.addEventListener('close', mount, {once:true});
-          return;
-        }
-        if (toolbar) target.prepend(host);
-        else target.append(host);
-      }
+    const style = (parent, file) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = new URL(file, base);
+      parent.append(link);
     };
-    mount();
-    if (calendar) {
-      new MutationObserver(mount).observe(document.querySelector('#welcome'), {attributes:true, attributeFilter:['hidden']});
-    } else if (!document.querySelector('.cz-profile')) {
-      // Also work if the account service is slow or unavailable.
-      const observer = new MutationObserver(() => {
-        if (!document.querySelector('.cz-profile')) return;
-        observer.disconnect();
-        mount();
-      });
-      observer.observe(document.querySelector('#account-slot, header nav.top') || document.body, {childList:true});
-    }
+    style(document.head, 'release-space.css?v=1');
+    style(root, 'release.css?v=3');
   }
   const markup = document.createElement('template');
   markup.innerHTML = `
   <button id="release-tag" type="button" aria-haspopup="dialog" aria-controls="changelog" title="Changelog" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-      <defs><linearGradient id="tag-ink" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--a)"/><stop offset="1" stop-color="var(--b)"/></linearGradient></defs>
+      <defs><linearGradient id="tag-ink" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--tint)"/><stop offset="1" stop-color="var(--b,#c6adff)"/></linearGradient></defs>
       <path d="M4.75 3H12l9 8.9a1.7 1.7 0 0 1 0 2.4l-6.7 6.7a1.7 1.7 0 0 1-2.4 0L3 12V4.75A1.75 1.75 0 0 1 4.75 3Z" stroke="url(#tag-ink)"/>
       <circle cx="7.8" cy="7.8" r="1.55" fill="currentColor"/>
     </svg>

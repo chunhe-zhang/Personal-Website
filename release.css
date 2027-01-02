@@ -1,25 +1,49 @@
-/* The front page provides the section colors. */
-#release-tag {
-  position:fixed;
-  z-index:7;
-  left:clamp(18px,2vw,36px);
-  bottom:clamp(18px,3vh,34px);
-  padding:0 13px 0 11px;
-  min-height:35px;
-  border-radius:40px;
-  border:1px solid #ebecff2e;
-  background:#080b10a6;
-  color:#c8cbd4;
-  font:600 13.5px/1 var(--mono);
-  letter-spacing:.02em;
-  cursor:pointer;
+/* Same viewport anchor on the landing page and in each project's shadow root. */
+:host {
+  display:contents;
+  --mono:ui-monospace,Consolas,monospace;
+  text-transform:none;
+  letter-spacing:normal;
+  text-align:left;
 }
-#release-tag:not([hidden]) {display:inline-flex;align-items:center;gap:8px}
+:host * {box-sizing:border-box}
+/* A quiet footer on pages where text would otherwise run behind the button. */
+:host::before {
+  content:var(--release-footer,none);
+  position:fixed;
+  z-index:5;
+  pointer-events:auto;
+  inset:auto 0 0;
+  height:var(--footer-height,var(--release-space));
+  background:var(--footer-color);
+  box-shadow:0 -4px 12px -3px var(--footer-color);
+}
+#release-tag {
+  --tint:var(--a,var(--accent,var(--cz-ink,#8dcaff)));
+  position:fixed;
+  z-index:25;
+  left:calc(clamp(12px,1.6vw,26px) + env(safe-area-inset-left));
+  bottom:var(--release-bottom,12px);
+  box-sizing:border-box;
+  height:var(--release-height,32px);
+  padding:0 11px;
+  border-radius:40px;
+  border:1px solid color-mix(in srgb,var(--tint) 19%,#afc3df19);
+  background:var(--release-bg,#090e16c9);
+  color:var(--release-ink,color-mix(in srgb,var(--tint) 18%,#bdc7d5));
+  font:600 12.5px/1 var(--mono);
+  letter-spacing:.015em;
+  white-space:nowrap;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#release-tag:not([hidden]) {display:inline-flex;align-items:center;gap:7px}
+#release-tag svg {width:16px;height:16px}
 #release-tag:is(:hover,:focus-visible) {
   color:white;
-  border-color:color-mix(in srgb,var(--a) 58%,transparent);
-  background:color-mix(in srgb,var(--a) 8%,#07090d);
-  box-shadow:0 0 18px color-mix(in srgb,var(--a) 12%,transparent);
+  border-color:color-mix(in srgb,var(--tint) 58%,transparent);
+  background:color-mix(in srgb,var(--tint) 10%,#07090d);
+  box-shadow:0 0 18px color-mix(in srgb,var(--tint) 14%,transparent);
 }
 #release-tag:focus-visible,#changelog :focus-visible {outline:2px solid #99e6ff;outline-offset:3px}
 #changelog .releases:focus-visible {outline-offset:-4px}
@@ -127,9 +151,7 @@ html:has(#changelog[open]) {overflow:hidden;overscroll-behavior:none}
   @keyframes show-releases {from{opacity:0;transform:translateY(6px)}}
 }
 @media (max-width:700px),(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
-  body.intro {position:relative}
-  body.intro .stage {padding-block:max(57px,env(safe-area-inset-top)) calc(61px + env(safe-area-inset-bottom))}
-  #release-tag {position:fixed;left:max(4vw,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));bottom:auto;min-height:36px}
+  #release-tag {font-size:12px;padding-inline:10px}
   #changelog::backdrop {backdrop-filter:none}
 }
 @media(max-width:560px) {
@@ -146,41 +168,4 @@ html:has(#changelog[open]) {overflow:hidden;overscroll-behavior:none}
   #changelog time {font-size:12px;margin:0}
   #changelog h3 {font-size:16px}
   #changelog p {font-size:14px}
-}
-
-/* Shadow DOM keeps the lesson, book, calendar and project styles separate. */
-:host {
-  --mono:ui-monospace,Consolas,monospace;
-  --a:var(--ui,#9de4fd);
-  --b:#c6adff;
-  display:inline-flex;
-  align-items:center;
-  flex:none;
-  line-height:1;
-  text-transform:none;
-  letter-spacing:normal;
-  text-align:left;
-}
-:host([floating]) {position:fixed;top:14px;right:18px;z-index:79}
-:host * {box-sizing:border-box}
-:host #release-tag {
-  position:static;
-  background:transparent;
-  color:color-mix(in srgb, var(--a) 42%, #bdc3ce);
-  border-color:transparent;
-  min-height:32px;
-  font-size:12px;
-  padding:0 7px;
-  gap:6px;
-}
-:host #release-tag svg {width:15px;height:15px}
-:host #release-tag:hover {background:#070d188c;border-color:#bdc3ce50;color:white}
-:host([calendar]:not([floating])) #release-tag {font-size:11px;min-height:19px;padding:0 4px}
-:host([calendar]:not([floating])) #release-tag svg {display:none}
-@media(max-width:360px) {
-  :host(:not([compact],[calendar])) #release-tag {font-size:11px;gap:4px;padding:0 3px}
-}
-@media(max-width:1050px) {
-  :host([compact]) #release-tag {font-size:11px;min-height:18px;padding:0 3px}
-  :host([compact]) #release-tag svg {display:none}
 }
