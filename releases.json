@@ -312,5 +312,15 @@
     ],
     "title": "Edit Python reference explanations",
     "note": "The site owner can now edit any Meaning cell in Python’s Quick reference tables. Preview changes, publish them for all readers or restore the original wording one cell at a time."
+  },
+  {
+    "version": "v2.6.0",
+    "id": "calendar-focus-week",
+    "date": "2027-01-02",
+    "areas": [
+      "Calendar"
+    ],
+    "title": "A clearer week at a glance",
+    "note": "Use the centered date controls to browse, or select a day to widen its column. Events show just their titles, with the current time marked on the left. Hover at the left edge or tap the panel button to open the mini calendar."
   }
 ]

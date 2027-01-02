@@ -1,12 +1,12 @@
 import {$,all,svg,icon,show,report,escapeText as esc} from './ui.js';
-import {DAY,blank,change,clock,fmt,iso,fromISO,minutes,occurs,palette,single,timeInput} from './model.js';
+import {DAY,blank,change,clock,colorStyle,fmt,iso,fromISO,minutes,occurs,palette,single,timeInput} from './model.js?v=2';
 
 const dayInput=(id,day,label,required=true)=>`<label>${label}<input id="${id}" type="date" min="1900-01-01" max="2200-12-31" value="${day==null?'':iso(day)}" ${required?'required':''}></label>`;
 const time=(id,m,label)=>`<label>${label}<input type="time" id="${id}" value="${timeInput(m)}" required></label>`;
 function colors(selected,rainbow=false){
   const values=palette.map(([name,paint],i)=>[name,paint,i]);
   if(rainbow)values.unshift(['Rainbow','conic-gradient(#d12f63,#fba823,#55be79,#127ca9,#7842b3,#d12f63)',-1]);
-  return `<fieldset class="palette" aria-label="Color">${values.map(([name,paint,i])=>`<label style="--color:${paint}" title="${name}"><input type="radio" name="color" value="${i}" aria-label="${name}" ${i===selected?'checked':''}>${svg('check')}</label>`).join('')}</fieldset>`;
+  return `<fieldset class="palette" aria-label="Color">${values.map(([name,paint,i])=>`<label style="${i<0?'--fill:'+paint:colorStyle(i)}" title="${name}"><input type="radio" name="color" value="${i}" aria-label="${name}" ${i===selected?'checked':''}>${svg('check')}</label>`).join('')}</fieldset>`;
 }
 const dayVal=id=>fromISO($('#'+id).value);
 const timeVal=id=>minutes($('#'+id).value);

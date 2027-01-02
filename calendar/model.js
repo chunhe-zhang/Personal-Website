@@ -33,10 +33,12 @@ export function heading(n, view, short=false) {
   return fmt(a,fmt(a,'Y')===fmt(b,'Y')?'S':'SY')+' – '+fmt(b,'SY');
 }
 export const palette=[
-  ['Berry','#af184e'],['Tangerine','#ba5405'],['Amber','#bd7600'],['Olive','#9fa52c'],
-  ['Basil','#27895f'],['Teal','#00766e'],['Ocean','#007bb0'],['Indigo','#364590'],
-  ['Violet','#472c70'],['Plum','#71467f'],['Grape','#761f86'],['Graphite','#494f53'],['Slate','#858e9b']
+  ['Berry','#bf285e'],['Tangerine','#bf5011'],['Amber','#f2ab32'],['Olive','#bbcb47'],
+  ['Basil','#188455'],['Teal','#007f7e'],['Ocean','#087bb6'],['Indigo','#4c5cbc'],
+  ['Violet','#7047ab'],['Plum','#914e93'],['Grape','#9a359d'],['Graphite','#505d70'],['Slate','#9baabe']
 ];
+// Preserve the stored palette indices, including the two grays.
+export const colorStyle=i=>'--fill:'+palette[i][1]+';--text:'+([2,3,12].includes(i)?'#111926':'#fff');
 export function blank(day,start=540,duration=30,allDay=false,kind='event') {
   return {title:'',kind,day,start,duration,allDay,done:false,notes:'',url:'',color:6,repeat:'none',until:null,skip:''};
 }

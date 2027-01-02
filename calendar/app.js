@@ -1,6 +1,6 @@
 import {$,all,svg,show,toast,report,modal,escapeText as esc} from './ui.js';
-import {DAY,blank,change,clock,date,days,fmt,heading,iso,lanes,monthMove,monthStart,nowMinutes,palette,segments,single,today,weekStart} from './model.js';
-import {edit,plan} from './forms.js';
+import {DAY,blank,change,clock,colorStyle,date,days,fmt,heading,iso,lanes,monthMove,monthStart,nowMinutes,palette,segments,single,today,weekStart} from './model.js?v=2';
+import {edit,plan} from './forms.js?v=2';
 
 const board=$('#board'), mini=$('#mini'), view=$('#view'), small=matchMedia('(max-width: 760px)');
 const state={day:today(),mini:monthStart(today()),items:[],tasks:false,ready:false,scroll:null};
@@ -123,7 +123,7 @@ function create(day=state.day,start=Math.min(1410,Math.ceil(nowMinutes()/30)*30)
 function go(day,mode=view.value){
   if(day < -25567 || day>=84371)return toast('Choose a date between 1900 and 2200.');
   state.day=day;state.mini=monthStart(day);view.value=mode;
-  mini.classList.remove('pop');render();
+  closeMini();render();
 }
 function step(k){
   go(view.value==='month'?monthMove(state.day,k):state.day+(view.value==='week'?7:1)*k);
@@ -131,17 +131,59 @@ function step(k){
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
 $('#today').onclick=()=>{go(today());scrollNow()};
-$('#menu').onclick=()=>{
-  if(small.matches)mini.classList.toggle('pop');
-  else $('main').classList.toggle('wide');
+// A brief pass over the edge shouldn't open the month or interrupt dragging.
+const edge=$('#month-edge'),menu=$('#menu');
+let enterTimer,leaveTimer,pinned=false;
+function clearTimers(){clearTimeout(enterTimer);clearTimeout(leaveTimer)}
+function setMini(open){
+  clearTimers();
+  mini.inert=!open;
+  mini.classList.toggle('pop',open);
+  for(const control of [menu,edge])control.setAttribute('aria-expanded',open);
+}
+function closeMini(){pinned=false;setMini(false)}
+function openMini(lock,pointerY){
+  if(state.tasks||drag||$('dialog[open]')||$('#app').hidden)return;
+  if(mini.inert){
+    // Stay close to the pointer even when the edge is entered near the bottom.
+    const rect=board.getBoundingClientRect();
+    const y=(pointerY??rect.top)-rect.top-mini.offsetHeight/2;
+    mini.style.top=Math.max(0,Math.min(y,rect.height-mini.offsetHeight))+'px';
+  }
+  pinned=lock;
+  setMini(true);
+}
+function autoClose(){
+  clearTimers();
+  if(!pinned)leaveTimer=setTimeout(closeMini,320);
+}
+edge.onpointerenter=e=>{
+  if(e.pointerType!=='mouse'||e.buttons||drag)return;
+  clearTimers();
+  if(mini.inert)enterTimer=setTimeout(()=>openMini(false,e.clientY),150);
 };
+edge.onpointerleave=autoClose;
+mini.onpointerenter=clearTimers;
+mini.onpointerleave=autoClose;
+edge.onclick=menu.onclick=e=>{
+  if(pinned)return closeMini();
+  openMini(true);
+  if(!e.detail)($('#dates .selected')||$('#dates button:not(.dim)'))?.focus();
+};
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#mini,#menu,#month-edge'))closeMini();
+});
+document.addEventListener('focusin',e=>{
+  if(!mini.inert&&!e.target.closest('#mini,#menu,#month-edge'))closeMini();
+});
+window.addEventListener('blur',closeMini);
+window.addEventListener('resize',()=>{if(!pinned)closeMini();else mini.style.top='0'});
 $('#mprev').onclick=()=>{state.mini=monthStart(state.mini,-1);miniMonth()};
 $('#mnext').onclick=()=>{state.mini=monthStart(state.mini,1);miniMonth()};
 view.onchange=()=>go(state.day);
 $('#calendar').onclick=()=>{state.tasks=false;render()};
-$('#tasks').onclick=()=>{state.tasks=true;render()};
+$('#tasks').onclick=()=>{closeMini();state.tasks=true;render()};
 $('#create').onclick=()=>create();
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mini,#menu'))mini.classList.remove('pop')});
 function miniMonth(){
   $('#mini h2').textContent=fmt(state.mini,'MY');
   const first=weekStart(state.mini);
@@ -165,7 +207,7 @@ function render(){
   $('#list').hidden=!state.tasks;
   board.hidden=state.tasks;
   if(state.tasks)return taskList();
-  $('#range').textContent=heading(state.day,view.value,small.matches);
+  updateHeading();
   miniMonth();
   const scroll=$('.hours');
   if(scroll)state.scroll=scroll.scrollTop;
@@ -184,13 +226,14 @@ function chip(x,timed=false){
   const label=esc((item.allDay?'':clock(start)+' – '+clock(end)+' · ')+item.title);
   const idx=refs.push(x)-1;
   const pos=timed?`top:calc(${start/DAY*100}% + 1px);height:calc(${(end-start)/DAY*100}% - 2px);left:calc(${x.col/x.columns*100}% + 2px);width:calc(${100/x.columns}% - 4px)`:'';
-  const mark=item.kind==='task'?svg(item.done?'check':'task'):item.done?svg('check'):'';
-  return `<button class="entry ${timed?'timed':''} ${item.done?'done':''} ${end-start<45?'short':''}" style="--fill:${palette[item.color][1]};${pos}" data-entry="${idx}" title="${label}" aria-label="${label}">${mark}<b>${text}</b>${timed?`<small>${clock(start)}${end-start>=45?' – '+clock(end):''}</small>`:''}${timed && (n-x.day)*DAY+item.start+item.duration===end?'<i class="resize"></i>':''}</button>`;
+  const size=!timed?'':end-start<30?'brief short':end-start<45?'short':'';
+  const resize=timed&&(n-x.day)*DAY+item.start+item.duration===end;
+  return `<button class="entry ${timed?'timed':''} ${item.done?'done':''} ${size}" style="${colorStyle(item.color)};${pos}" data-entry="${idx}" title="${text}" aria-label="${label}"><b>${text}</b>${resize?'<i class="resize"></i>':''}</button>`;
 }
 function renderMonth(ns,data){
   board.style.setProperty('--weeks',ns.length/7);
   board.innerHTML=`<div class="month-head">${ns.slice(0,7).map(n=>`<span>${fmt(n,'W')}</span>`).join('')}</div>
-    <div class="month-grid">${ns.map((n,i)=>`<div data-cell="${n}" class="cell ${monthStart(n)===monthStart(state.day)?'':'dim'}">
+    <div class="month-grid">${ns.map((n,i)=>`<div data-cell="${n}" class="cell ${n===state.day?'selected':''} ${monthStart(n)===monthStart(state.day)?'':'dim'}">
       <button data-zoom="${n}" class="num ${n===today()?'today':''}">${date(n).getUTCDate()}</button>
       ${data[i].slice(0,3).map(x=>chip(x)).join('')}
       ${data[i].length>3?`<button class="more" data-zoom="${n}">+${data[i].length-3} more</button>`:''}
@@ -198,27 +241,46 @@ function renderMonth(ns,data){
 }
 function renderTime(ns,data){
   const zone=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(new Date()).find(t=>t.type==='timeZoneName')?.value;
-  board.style.setProperty('--cols',ns.length);
-  const active=n=>n===today()?'today':'';
-  board.innerHTML=`<div class="day-head row"><span class="zone" title="${Intl.DateTimeFormat().resolvedOptions().timeZone}">${zone||''}</span>${ns.map(n=>`<button data-zoom="${n}" class="day-name ${active(n)}"><span>${fmt(n,ns.length===1?'F':'W')}</span><b>${date(n).getUTCDate()}</b></button>`).join('')}</div>
-  <div class="all-day row"><span>All day</span>${ns.map((n,i)=>`<div data-cell="${n}">${data[i].filter(x=>x.item.allDay).map(x=>chip(x)).join('')}</div>`).join('')}</div>
+  board.style.setProperty('--days',ns.map(n=>n===state.day?'minmax(0,var(--focus-width))':'minmax(0,1fr)').join(' '));
+  const active=n=>(n===today()?'today ':'')+(n===state.day?'selected':'');
+  board.innerHTML=`<div class="day-head row"><span class="zone" title="${Intl.DateTimeFormat().resolvedOptions().timeZone}">${zone||''}</span>${ns.map(n=>`<button data-zoom="${n}" class="day-name ${active(n)}" aria-pressed="${n===state.day}" title="${n===state.day?'Open day':'Select date'}"><span>${fmt(n,ns.length===1?'F':'W')}</span><b>${date(n).getUTCDate()}</b></button>`).join('')}</div>
+  <div class="all-day row"><span>All day</span>${ns.map((n,i)=>`<div class="${active(n)}" data-cell="${n}">${data[i].filter(x=>x.item.allDay).map(x=>chip(x)).join('')}</div>`).join('')}</div>
   <div class="hours"><div class="row timeline">
-    <div class="ruler">${days(1,23).map(h=>`<span style="top:${100*h/24}%">${clock(h*60)}</span>`).join('')}</div>
+    <div class="ruler">${days(1,23).map(h=>`<span data-hour="${h}" style="top:${100*h/24}%">${clock(h*60)}</span>`).join('')}<span id="now-label" hidden></span></div>
     ${ns.map((n,i)=>`<div class="track ${active(n)}" data-track="${n}">${lanes(data[i].filter(x=>!x.item.allDay)).map(x=>chip(x,true)).join('')}${n===today()?'<div id="now"></div>':''}</div>`).join('')}
   </div></div>`;
   tick();
   if(state.scroll==null)scrollNow();
   else $('.hours').scrollTop=state.scroll;
-  const gutter=$('.hours').offsetWidth-$('.hours').clientWidth;
-  board.style.setProperty('--gutter',gutter+'px');
+  alignRows();
 }
+function updateHeading(){
+  const range=heading(state.day,view.value,innerWidth<=940);
+  $('#range').innerHTML=esc(range).replace(/\b\d{4}\b/g,'<span>$&</span>');
+}
+matchMedia('(max-width:940px)').addEventListener('change',updateHeading);
+function alignRows(){
+  const scroll=$('.hours');
+  if(!scroll)return;
+  const gutter=scroll.offsetWidth-scroll.clientWidth;
+  board.style.setProperty('--gutter',gutter+'px');
+  const allDay=$('.all-day');
+  allDay.style.paddingRight=Math.max(0,gutter-(allDay.offsetWidth-allDay.clientWidth))+'px';
+}
+new ResizeObserver(alignRows).observe(board);
 function scrollNow(){
   const box=$('.hours');
   if(box)box.scrollTop=Math.max(0,nowMinutes()/DAY*$('.timeline').offsetHeight-box.clientHeight*.36);
 }
 function tick(){
   const line=$('#now');
-  if(line)line.style.top=100*nowMinutes()/DAY+'%';
+  if(!line)return;
+  const minute=nowMinutes(),label=$('#now-label');
+  line.style.top=100*minute/DAY+'%';
+  label.style.top='clamp(10px,'+line.style.top+',calc(100% - 10px))';
+  label.textContent=clock(minute);
+  label.hidden=false;
+  for(const mark of all('.ruler [data-hour]'))mark.hidden=Math.abs(+mark.dataset.hour*60-minute)<16;
 }
 let lastToday=today();
 setInterval(()=>{
@@ -233,7 +295,11 @@ board.onclick=e=>{
   if(!hit||(suppress&&e.detail))return;
   const {entry,zoom,cell,track}=hit.dataset;
   if(entry!=null){const {item,n}=refs[entry];openEntry(item,n)}
-  else if(zoom)go(+zoom,'day');
+  else if(zoom){
+    const select=view.value==='week'&&+zoom!==state.day;
+    go(+zoom,select?'week':'day');
+    if(!e.detail)board.querySelector('.day-name.selected')?.focus({preventScroll:true});
+  }
   else if(cell)create(+cell,0,DAY,true);
   else if(track)create(+track,pointerMinute(hit,e.clientY));
 };
@@ -287,7 +353,10 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undo){e.preventDefault();undo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();search()}
-  if(e.key==='Escape'){mini.classList.remove('pop');cancelDrag()}
+  if(e.key==='Escape'){
+    if(mini.contains(document.activeElement))menu.focus();
+    closeMini();cancelDrag();
+  }
   if(e.key==='c'){e.preventDefault();create()}
   if(state.tasks)return;
   if(e.key==='ArrowLeft')step(-1);
@@ -345,7 +414,7 @@ function startDrag(d){
   d.el?.classList.add('moving');
   const ghost=d.ghost=document.createElement('div');
   ghost.className='ghost';
-  ghost.style.setProperty('--fill',palette[d.seg?.item.color??6][1]);
+  ghost.style.cssText=colorStyle(d.seg?.item.color??6);
   ghost.textContent=d.seg?.item.title||'';
   ghost.setAttribute('aria-hidden','true');
   const badge=d.badge=document.createElement('div');
@@ -365,14 +434,16 @@ function paintPreview(d,drop=false){
   const box=d.timeline.getBoundingClientRect(), r=track.getBoundingClientRect();
   const viewport=d.scroller.getBoundingClientRect();
   const moving=seg&&!d.resize;
-  const shift=moving?clip(Math.floor((x-r.left)/r.width),-d.index,d.tracks.length-d.index-1):0;
+  // The selected day is wider. Hit-test actual column edges, not a uniform grid.
+  const target=moving?(d.tracks.find(t=>x<t.getBoundingClientRect().right)||d.tracks.at(-1)):track;
+  const dest=drop?target.getBoundingClientRect():r;
   const minute=minuteAt(track,y);
   const [from,to]=dragRange(d,minute,true);
   const [top,bottom]=drop?[from,to]:dragRange(d,minute,false);
   const scale=r.height/DAY;
-  const width=r.width/(seg?.columns||1);
-  const dx=moving?(drop?shift*r.width:x-d.x):0;
-  const left=clip(r.left-box.left+width*(seg?.col||0)+dx,d.rail,box.width-width);
+  const width=dest.width/(seg?.columns||1);
+  const dx=moving&&!drop?x-d.x:0;
+  const left=clip(dest.left-box.left+width*(seg?.col||0)+dx,d.rail,box.width-width);
   const height=Math.max(3,(Math.min(bottom,DAY)-top)*scale-2);
   d.ghost.style.width=(width-4)+'px';
   d.ghost.style.height=height+'px';
@@ -382,7 +453,7 @@ function paintPreview(d,drop=false){
   const badgeX=clip(left+width/2,82,box.width-82);
   const badgeY=clip((d.resize||(!seg&&minute>=d.anchor)?bottom*scale+7:top*scale-34),viewport.top-box.top+4,viewport.bottom-box.top-32);
   d.badge.style.transform='translate3d('+badgeX+'px,'+badgeY+'px,0) translateX(-50%)';
-  return {day:+d.tracks[d.index+shift].dataset.track,from,to};
+  return {day:+target.dataset.track,from,to};
 }
 board.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary||drag)return;
@@ -391,7 +462,7 @@ board.onpointerdown=e=>{
   const track=e.target.closest('.track');if(!track)return;
   const el=e.target.closest('[data-entry]');
   const tracks=all('.track');
-  const d=drag={track,el,seg:el?refs[el.dataset.entry]:null,tracks,index:tracks.indexOf(track),
+  const d=drag={track,el,seg:el?refs[el.dataset.entry]:null,tracks,
     timeline:$('.timeline'),scroller:$('.hours'),rail:$('.ruler').getBoundingClientRect().width,
     x:e.clientX,y:e.clientY,clientX:e.clientX,clientY:e.clientY,anchor:minuteAt(track,e.clientY),
     pointer:e.pointerId,resize:!!e.target.closest('.resize'),touch:e.pointerType==='touch'};
