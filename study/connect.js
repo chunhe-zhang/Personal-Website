@@ -1,6 +1,6 @@
 import {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,getDocFromServer,doc} from './firebase.js';
 import {createStore} from './sync.js?v=2';
-import {corrections} from './edit.js?v=6';
+import {corrections} from './edit.js?v=7';
 const $=s=>document.querySelector(s);
 function make(tag,root,text='',cl=''){
   const el=document.createElement(tag);el.className=cl;el.textContent=text;

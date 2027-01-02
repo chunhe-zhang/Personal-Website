@@ -1,5 +1,5 @@
 import {collection,doc,onSnapshot,runTransaction,serverTimestamp} from './firebase.js';
-import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=3';
+import {sourceOf,renderSource,attachPen,editInline} from './wiki.js?v=4';
 
 // Only plain text or example source can be published. The grader and private
 // submissions have no editing hooks. Never evaluate a remote update on arrival.
@@ -39,6 +39,8 @@ export function corrections(db,site,canEdit,ui) {
     const context=document.querySelector('[data-lesson]')?.dataset.lesson || params.get('id') || params.get('topic') || '';
     const all=portfolio ? [...document.querySelectorAll('[data-copy-id]')] :
       [...document.querySelectorAll(posts), ...document.querySelectorAll('[data-public-example]')];
+    // Append cells last to preserve the positional keys of older paragraph edits.
+    if (site==='python') all.push(...document.querySelectorAll('.lesson-concepts td[data-meaning]'));
     for (const [n,node] of all.entries()) {
       if (seen.has(node)) continue;
       const example=node.studyExample;
@@ -49,7 +51,8 @@ export function corrections(db,site,canEdit,ui) {
       entry.source=entry.code||portfolio?base:sourceOf(node);
       if (portfolio && node.dataset.contact) entry.contact=(await tools).contactField(node);
       seen.set(node,entry);
-      const locationKey=example?.key || node.dataset.copyId || [context,node.tagName,n].join('/');
+      const locationKey=example?.key || node.dataset.copyId || (node.dataset.meaning
+        ? [context,'meaning',node.dataset.meaning] : [context,node.tagName,n]).join('/');
       const bytes=new TextEncoder().encode([site,locationKey,base].join('\n'));
       entry.id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
       if (!node.isConnected) continue;

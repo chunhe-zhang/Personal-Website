@@ -33,7 +33,8 @@ export function renderSource(target,source,code) {
 export function attachPen(entry,open) {
   const {node,example,code}=entry;
   const target=example ? node.querySelector('.template-row strong') : code ? node.parentElement : node;
-  const label=example?'Edit example':code?'Edit code':'Edit paragraph';
+  const label=node.dataset.meaning ? 'Edit meaning for '+node.dataset.meaning :
+    example?'Edit example':code?'Edit code':'Edit paragraph';
   const button=add(target,'button','',example?'cz-pen cz-edit-example':'cz-pen');
   button.type='button';
   button.title=example?'Edit public example':label;
@@ -65,11 +66,13 @@ export function editInline(entry,save) {
   panel.dataset.kind=code?'code':'text';
   panel.setAttribute('role','group');
   panel.setAttribute('aria-label',code?'Edit published code':'Edit published text');
-  // Never put controls inside the portfolio's links or animated heading.
+  // Keep controls outside links and tables so the surrounding layout stays intact.
   let dialog;
-  if (portfolio) {
-    dialog=add(document.body,'dialog','','cz-portfolio-dialog');
-    const title=add(panel,'div',entry.contact?'Edit '+entry.contact.label:'Edit text','cz-field-title');
+  const meaning=node.dataset.meaning;
+  if (portfolio || meaning) {
+    dialog=add(document.body,'dialog','',meaning?'cz-meaning-dialog':'cz-portfolio-dialog');
+    const title=add(panel,'div',meaning?'Edit meaning':entry.contact?'Edit '+entry.contact.label:'Edit text','cz-field-title');
+    if (meaning) add(title,'code',meaning);
     title.id='cz-field-title';
     dialog.setAttribute('aria-labelledby',title.id);
     dialog.oncancel=e=>{e.preventDefault();close();};
@@ -86,7 +89,7 @@ export function editInline(entry,save) {
   const initial=applied??source;
   const short=portfolio && node.matches('h1,h2,strong,#hero-sub,.hero-role span,.bio span,.card-role,.contact-label,[data-contact]');
   const input=add(panel,'textarea','','cz-source');
-  input.setAttribute('aria-label',code?'Published example':'Published text');
+  input.setAttribute('aria-label',meaning?'Meaning for '+meaning:code?'Published example':'Published text');
   input.maxLength=short?120:8000;
   input.value=initial;
   if (entry.contact) {

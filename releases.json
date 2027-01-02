@@ -302,5 +302,15 @@
     ],
     "title": "One place for the version number",
     "note": "Open the changelog from the lower-left corner on every page. The version stays in place as you scroll and highlights on hover or keyboard focus."
+  },
+  {
+    "version": "v2.5.0",
+    "id": "python-reference-meaning",
+    "date": "2027-01-01",
+    "areas": [
+      "Python Live Coding"
+    ],
+    "title": "Edit Python reference explanations",
+    "note": "The site owner can now edit any Meaning cell in Python’s Quick reference tables. Preview changes, publish them for all readers or restore the original wording one cell at a time."
   }
 ]
