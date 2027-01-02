@@ -272,5 +272,20 @@
     ],
     "title": "One changelog for the whole site",
     "note": "Select the version tag on the front page to browse updates across the portfolio, calendar, courses and books. Filter by area to see what changed."
+  },
+  {
+    "version": "v2.4.0",
+    "id": "examples-diagrams-sitewide-version",
+    "date": "2027-01-01",
+    "areas": [
+      "Portfolio",
+      "Projects",
+      "Calendar",
+      "SQL Live Coding",
+      "Python Live Coding",
+      "Concept"
+    ],
+    "title": "Python examples, textbook diagrams and site-wide release notes",
+    "note": "See short examples and results for all 36 Python lessons. Return to the lesson from the exercise header, expand the new diagrams in both books, and open the changelog from any page."
   }
 ]

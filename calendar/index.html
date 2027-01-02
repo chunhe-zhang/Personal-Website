@@ -7,7 +7,8 @@
 <title>Calendar · Chunhe Zhang</title>
 <link rel="manifest" href="../app/manifest.webmanifest?v=2">
 <link rel="icon" href="./cz.svg">
-<link rel="stylesheet" href="./calendar.css?v=2">
+<link rel="stylesheet" href="./calendar.css?v=3">
+<script defer src="../release.js?v=2"></script>
 </head>
 <body>
   <section id="welcome">
@@ -22,7 +23,10 @@
   <div id="app" hidden>
     <header>
       <div class="brand">
-        <a class="return" href="../" data-back aria-label="Back to personal website"><i data-icon="back"></i><img src="./cz.svg" alt=""></a>
+        <div class="calendar-home">
+          <a class="return" href="../" data-back aria-label="Back to personal website"><i data-icon="back"></i><img src="./cz.svg" alt=""></a>
+          <div class="version-slot"></div>
+        </div>
         <strong id="name">Calendar</strong>
       </div>
       <div class="datebar">

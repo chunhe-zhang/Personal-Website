@@ -129,7 +129,7 @@ html:has(#changelog[open]) {overflow:hidden;overscroll-behavior:none}
 @media (max-width:700px),(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
   body.intro {position:relative}
   body.intro .stage {padding-block:max(57px,env(safe-area-inset-top)) calc(61px + env(safe-area-inset-bottom))}
-  #release-tag {position:absolute;left:max(6vw,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));min-height:36px}
+  #release-tag {position:fixed;left:max(4vw,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));bottom:auto;min-height:36px}
   #changelog::backdrop {backdrop-filter:none}
 }
 @media(max-width:560px) {
@@ -146,4 +146,41 @@ html:has(#changelog[open]) {overflow:hidden;overscroll-behavior:none}
   #changelog time {font-size:12px;margin:0}
   #changelog h3 {font-size:16px}
   #changelog p {font-size:14px}
+}
+
+/* Shadow DOM keeps the lesson, book, calendar and project styles separate. */
+:host {
+  --mono:ui-monospace,Consolas,monospace;
+  --a:var(--ui,#9de4fd);
+  --b:#c6adff;
+  display:inline-flex;
+  align-items:center;
+  flex:none;
+  line-height:1;
+  text-transform:none;
+  letter-spacing:normal;
+  text-align:left;
+}
+:host([floating]) {position:fixed;top:14px;right:18px;z-index:79}
+:host * {box-sizing:border-box}
+:host #release-tag {
+  position:static;
+  background:transparent;
+  color:color-mix(in srgb, var(--a) 42%, #bdc3ce);
+  border-color:transparent;
+  min-height:32px;
+  font-size:12px;
+  padding:0 7px;
+  gap:6px;
+}
+:host #release-tag svg {width:15px;height:15px}
+:host #release-tag:hover {background:#070d188c;border-color:#bdc3ce50;color:white}
+:host([calendar]:not([floating])) #release-tag {font-size:11px;min-height:19px;padding:0 4px}
+:host([calendar]:not([floating])) #release-tag svg {display:none}
+@media(max-width:360px) {
+  :host(:not([compact],[calendar])) #release-tag {font-size:11px;gap:4px;padding:0 3px}
+}
+@media(max-width:1050px) {
+  :host([compact]) #release-tag {font-size:11px;min-height:18px;padding:0 3px}
+  :host([compact]) #release-tag svg {display:none}
 }
