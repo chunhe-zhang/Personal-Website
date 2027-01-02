@@ -1,0 +1,276 @@
+[
+  {
+    "version": "v1.0.0",
+    "id": "portfolio",
+    "date": "2026-10-19",
+    "areas": [
+      "Portfolio",
+      "Projects"
+    ],
+    "title": "The CZ portfolio",
+    "note": "The front page brought work, projects and contact details together. The Global X explorer opened up the holdings behind an ETF.",
+    "commits": [
+      "Personal-Website@b55b49d",
+      "Personal-Website@0cdb821"
+    ]
+  },
+  {
+    "version": "v1.1.0",
+    "id": "sql-workspace",
+    "date": "2026-12-02",
+    "areas": [
+      "SQL Live Coding"
+    ],
+    "title": "SQL in the browser",
+    "note": "SQL Practice got its own workspace, with a direct link from the portfolio.",
+    "commits": [
+      "Personal-Website@e8aaba1",
+      "Personal-Website@e22db3e",
+      "Personal-Website@a87846c"
+    ]
+  },
+  {
+    "version": "v1.2.0",
+    "id": "python-workspace",
+    "date": "2026-12-06",
+    "areas": [
+      "Python Live Coding"
+    ],
+    "title": "Python joins the portfolio",
+    "note": "A second practice site made it possible to work through Python problems alongside SQL.",
+    "commits": [
+      "Personal-Website@2143f0f"
+    ]
+  },
+  {
+    "version": "v1.3.0",
+    "id": "learn-hub",
+    "date": "2026-12-17",
+    "areas": [
+      "Portfolio",
+      "SQL Live Coding",
+      "Python Live Coding",
+      "Concept"
+    ],
+    "title": "A dedicated Learn section",
+    "note": "Live Coding and Concept became separate destinations for hands-on practice and reading.",
+    "commits": [
+      "Personal-Website@5b75500",
+      "Personal-Website@721025a"
+    ]
+  },
+  {
+    "version": "v1.4.0",
+    "id": "practice-tools",
+    "date": "2026-12-18",
+    "areas": [
+      "Python Live Coding"
+    ],
+    "title": "Find a question and pick up where you left off",
+    "note": "Python added searchable exercises, lesson progress and a results pane you can resize.",
+    "commits": [
+      "Python-Practice@358d43d",
+      "Python-Practice@0f5482b"
+    ]
+  },
+  {
+    "version": "v1.5.0",
+    "id": "sql-patterns",
+    "date": "2026-12-29",
+    "areas": [
+      "SQL Live Coding"
+    ],
+    "title": "SQL fundamentals and interview patterns",
+    "note": "Knowledge and Patterns split into separate tracks. Chapter 8 brought interval problems together, and Practice filters narrowed each problem to its core skills.",
+    "commits": [
+      "SQL-Practice@8fe9792",
+      "SQL-Practice@3dee993",
+      "SQL-Practice@6220897"
+    ]
+  },
+  {
+    "version": "v1.6.0",
+    "id": "sql-example-editor",
+    "date": "2026-12-30",
+    "areas": [
+      "SQL Live Coding"
+    ],
+    "title": "Editable SQL examples",
+    "note": "Save spacing and line breaks immediately. Changes to the query run against the sample data before saving.",
+    "commits": [
+      "SQL-Practice@f6f0455",
+      "SQL-Practice@363bb29"
+    ]
+  },
+  {
+    "version": "v1.7.0",
+    "id": "python-functions",
+    "date": "2026-12-30",
+    "areas": [
+      "Python Live Coding"
+    ],
+    "title": "Short Python interview problems",
+    "note": "The new question bank focuses on small functions, from finding a unique character to listing Sundays in a date range.",
+    "commits": [
+      "Python-Practice@dde6831"
+    ]
+  },
+  {
+    "version": "v1.7.1",
+    "id": "direct-navigation",
+    "date": "2026-12-30",
+    "areas": [
+      "Portfolio",
+      "SQL Live Coding",
+      "Python Live Coding"
+    ],
+    "title": "Quicker navigation",
+    "note": "Section dots reveal their labels on hover and jump directly to a card. Both practice sites open in the same tab, with a way back to Live Coding.",
+    "commits": [
+      "Personal-Website@2ad689a",
+      "Personal-Website@2a5fd39",
+      "Personal-Website@abd9c47",
+      "SQL-Practice@e760075",
+      "Python-Practice@57552cd"
+    ]
+  },
+  {
+    "version": "v1.8.0",
+    "id": "portfolio-app",
+    "date": "2026-12-30",
+    "areas": [
+      "Portfolio",
+      "SQL Live Coding",
+      "Python Live Coding"
+    ],
+    "title": "An installable desktop app",
+    "note": "The installed app opens on the CZ front page and keeps both coding workspaces in the same window.",
+    "commits": [
+      "Personal-Website@3e8463b",
+      "Personal-Website@1269d93"
+    ]
+  },
+  {
+    "version": "v1.9.0",
+    "id": "online-books",
+    "date": "2026-12-31",
+    "areas": [
+      "Concept",
+      "Portfolio"
+    ],
+    "title": "Two searchable books",
+    "note": "SQL Concepts and Database & Data Modeling gained a chapter sidebar, full-text search and direct links to individual sections.",
+    "commits": [
+      "SQL-Concepts@ad8eb55",
+      "Database-Data-Modeling@ef23b9d",
+      "Personal-Website@66fa8a1"
+    ]
+  },
+  {
+    "version": "v2.0.0",
+    "id": "study-accounts",
+    "date": "2026-12-31",
+    "areas": [
+      "Portfolio",
+      "SQL Live Coding",
+      "Python Live Coding",
+      "Concept"
+    ],
+    "title": "One account across the learning sites",
+    "note": "Google sign-in carries progress and saved code across devices. Guests can browse and practice, and the owner can edit lessons and examples in place.",
+    "commits": [
+      "Personal-Website@0f57e74",
+      "Personal-Website@64fa45c",
+      "SQL-Practice@36fed0a",
+      "Python-Practice@91439c2",
+      "Database-Data-Modeling@c8eb9ae",
+      "SQL-Concepts@3ad725f"
+    ]
+  },
+  {
+    "version": "v2.0.1",
+    "id": "book-typography",
+    "date": "2027-01-01",
+    "areas": [
+      "Concept"
+    ],
+    "title": "Easier reading in both books",
+    "note": "Formulas use mathematical notation, section numbers line up with headings, and small tables fit their contents.",
+    "commits": [
+      "Database-Data-Modeling@2258a3a",
+      "SQL-Concepts@281da95"
+    ]
+  },
+  {
+    "version": "v2.1.0",
+    "id": "portfolio-editing",
+    "date": "2027-01-01",
+    "areas": [
+      "Portfolio",
+      "Projects"
+    ],
+    "title": "Edit the portfolio in place",
+    "note": "The owner can update text on profile pages, project cards, Learn, Contact and the ETF explorer. Editing tools stay out of the way while reading.",
+    "commits": [
+      "Personal-Website@a77493a",
+      "Personal-Website@eaf3c48"
+    ]
+  },
+  {
+    "version": "v2.2.0",
+    "id": "private-calendar",
+    "date": "2027-01-01",
+    "areas": [
+      "Calendar",
+      "Portfolio"
+    ],
+    "title": "A private calendar and task list",
+    "note": "Plan a day or week, repeat events and schedule a batch of study sessions. Each Google account has its own calendar and tasks.",
+    "commits": [
+      "Personal-Website@391cb8a"
+    ]
+  },
+  {
+    "version": "v2.2.1",
+    "id": "practice-scrolling",
+    "date": "2027-01-01",
+    "areas": [
+      "SQL Live Coding",
+      "Python Live Coding"
+    ],
+    "title": "Independent scrolling in Live Coding",
+    "note": "Scroll the question, code and results separately. The SQL funnel example now shows the final step that counts users at each stage.",
+    "commits": [
+      "SQL-Practice@6eaac01",
+      "Python-Practice@9973e10"
+    ]
+  },
+  {
+    "version": "v2.2.2",
+    "id": "calendar-drag",
+    "date": "2027-01-01",
+    "areas": [
+      "Calendar",
+      "Portfolio",
+      "Concept",
+      "SQL Live Coding",
+      "Python Live Coding",
+      "Projects"
+    ],
+    "title": "Smoother calendar controls",
+    "note": "Drag events freely and release to snap to 15 minutes. Open Calendar from a course, book or project and return to the same page.",
+    "commits": [
+      "Personal-Website@278d162"
+    ]
+  },
+  {
+    "version": "v2.3.0",
+    "id": "site-changelog",
+    "date": "2027-01-01",
+    "areas": [
+      "Portfolio"
+    ],
+    "title": "One changelog for the whole site",
+    "note": "Select the version tag on the front page to browse updates across the portfolio, calendar, courses and books. Filter by area to see what changed."
+  }
+]

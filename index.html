@@ -17,6 +17,8 @@
   <link rel="manifest" href="app/manifest.webmanifest?v=2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Cpath d='M30 20H14v24h16M34 20h16L34 44h16' fill='none' stroke='%2355ff00' stroke-width='5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="intro.css?v=17">
+  <link rel="stylesheet" href="release.css?v=1">
+  <script defer src="release.js?v=1"></script>
   <script type="module" src="./study/account.js?v=7"></script>
 </head>
 <body class="intro">
@@ -95,6 +97,31 @@
 
   <div class="flash" id="flash" aria-hidden="true"></div>
   <div class="spacer" id="spacer" aria-hidden="true"></div>
+
+  <button id="release-tag" type="button" aria-haspopup="dialog" aria-controls="changelog" title="Changelog" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+      <defs><linearGradient id="tag-ink" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--a)"/><stop offset="1" stop-color="var(--b)"/></linearGradient></defs>
+      <path d="M4.75 3H12l9 8.9a1.7 1.7 0 0 1 0 2.4l-6.7 6.7a1.7 1.7 0 0 1-2.4 0L3 12V4.75A1.75 1.75 0 0 1 4.75 3Z" stroke="url(#tag-ink)"/>
+      <circle cx="7.8" cy="7.8" r="1.55" fill="currentColor"/>
+    </svg>
+    <span></span>
+  </button>
+  <dialog id="changelog" aria-labelledby="release-heading">
+    <header>
+      <h2 id="release-heading">Changelog</h2>
+      <label>
+        <select id="release-area" aria-label="Filter updates by area"><option value="">All areas</option></select>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </label>
+      <button type="button" autofocus aria-label="Close changelog">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="releases" tabindex="0" role="region" aria-label="Release history">
+      <ol></ol>
+      <p id="release-status" role="status">Loading updates…</p>
+    </div>
+  </dialog>
 
   <noscript>
     <ul class="plain">

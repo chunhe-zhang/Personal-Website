@@ -1,0 +1,149 @@
+/* The front page provides the section colors. */
+#release-tag {
+  position:fixed;
+  z-index:7;
+  left:clamp(18px,2vw,36px);
+  bottom:clamp(18px,3vh,34px);
+  padding:0 13px 0 11px;
+  min-height:35px;
+  border-radius:40px;
+  border:1px solid #ebecff2e;
+  background:#080b10a6;
+  color:#c8cbd4;
+  font:600 13.5px/1 var(--mono);
+  letter-spacing:.02em;
+  cursor:pointer;
+}
+#release-tag:not([hidden]) {display:inline-flex;align-items:center;gap:8px}
+#release-tag:is(:hover,:focus-visible) {
+  color:white;
+  border-color:color-mix(in srgb,var(--a) 58%,transparent);
+  background:color-mix(in srgb,var(--a) 8%,#07090d);
+  box-shadow:0 0 18px color-mix(in srgb,var(--a) 12%,transparent);
+}
+#release-tag:focus-visible,#changelog :focus-visible {outline:2px solid #99e6ff;outline-offset:3px}
+#changelog .releases:focus-visible {outline-offset:-4px}
+html:has(#changelog[open]) {overflow:hidden;overscroll-behavior:none}
+#changelog {
+  --edge:rgba(186,213,245,.16);
+  --tint:#9aedec;
+  color-scheme:dark;
+  background:radial-gradient(ellipse 80% 250px at 0 0,#102329 0%,transparent 80%),#0c0e14;
+  color:#eff3fc;
+  border:1px solid #36404e;
+  padding:0;
+  border-radius:24px;
+  width:min(745px,94vw);
+  height:min(760px,84dvh);
+  max-width:none;
+  max-height:none;
+  overflow:hidden;
+  box-shadow:0 28px 90px #000b;
+  font:15px/1.58 system-ui,'Segoe UI',sans-serif;
+}
+#changelog[open] {display:flex;flex-direction:column}
+#changelog::backdrop {background:rgba(1,3,8,.76);backdrop-filter:blur(8px)}
+#changelog header {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex:none;
+  padding:22px 24px 22px 32px;
+  border-bottom:1px solid var(--edge);
+}
+#changelog h2 {
+  margin:0 auto 0 0;
+  font:700 28px/1.2 var(--mono);
+  letter-spacing:-.04em;
+  color:#ebffff;
+  background:linear-gradient(105deg,#ecffff 10%,#87e9fc 57%,#c0acff);
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+#changelog label {position:relative;display:flex;min-width:0;align-items:center}
+#changelog label svg {position:absolute;right:11px;color:#a9bacd;pointer-events:none}
+#changelog select,#changelog button {
+  appearance:none;
+  background:#121722;
+  border:1px solid #323b4c;
+  border-radius:22px;
+  color:#d4ddeb;
+  height:36px;
+  cursor:pointer;
+}
+#changelog select {padding:0 32px 0 15px;font:550 13px system-ui;max-width:100%;text-overflow:ellipsis}
+#changelog button {width:36px;display:grid;place-items:center;flex:none;padding:0;border-color:transparent;background:none}
+#changelog :is(button,select):hover {border-color:#668099;background:#1b2531;color:white}
+#changelog .releases {
+  overflow:auto;
+  min-height:0;
+  padding:0 32px 20px;
+  overscroll-behavior:contain;
+  scrollbar-color:#394151 transparent;
+  scrollbar-width:thin;
+  touch-action:pan-y pinch-zoom;
+}
+#changelog ol {list-style:none;padding:0;margin:0}
+#changelog li {
+  position:relative;
+  display:grid;
+  grid-template-columns:108px minmax(0,1fr);
+  gap:44px;
+  padding:24px 0;
+}
+#changelog li::before {
+  content:"";
+  position:absolute;
+  width:1px;
+  left:123px;
+  inset-block:0;
+  background:var(--edge);
+}
+#changelog li:last-child::before {bottom:calc(100% - 35px)}
+#changelog li:first-child::before {top:35px}
+#changelog li::after {
+  content:"";
+  position:absolute;
+  top:31px;left:119px;
+  width:7px;height:7px;
+  border-radius:50%;
+  border:1px solid #77879c;
+  background:#121822;
+  box-shadow:0 0 0 5px #0e1219;
+}
+#changelog li:first-child::after {border-color:var(--tint);background:var(--tint);box-shadow:0 0 15px #70faff63}
+#changelog li+li>div:last-child::before {
+  content:"";display:block;height:1px;background:#e0ecff15;transform:translateY(-24px)
+}
+#changelog strong {display:block;font:700 17px/1.4 var(--mono);color:#c3cde0}
+#changelog li:first-child strong {color:var(--tint)}
+#changelog time {display:block;font-size:13px;color:#9ba9bb;margin-top:5px}
+#changelog h3 {font-size:17px;letter-spacing:-.015em;line-height:1.42;font-weight:630;margin:0}
+#changelog p {margin:6px 0 0;color:#b4c0d1;overflow-wrap:anywhere}
+#changelog #release-status {margin-top:24px;text-align:center}
+@media (prefers-reduced-motion:no-preference) {
+  #release-tag {transition:color .15s,border-color .15s,box-shadow .15s}
+  #changelog[open] {animation:show-releases .17s ease-out}
+  @keyframes show-releases {from{opacity:0;transform:translateY(6px)}}
+}
+@media (max-width:700px),(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
+  body.intro {position:relative}
+  body.intro .stage {padding-block:max(57px,env(safe-area-inset-top)) calc(61px + env(safe-area-inset-bottom))}
+  #release-tag {position:absolute;left:max(6vw,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));min-height:36px}
+  #changelog::backdrop {backdrop-filter:none}
+}
+@media(max-width:560px) {
+  #changelog {border-radius:19px;height:90dvh}
+  #changelog header {padding:15px 10px 15px 18px;gap:6px}
+  #changelog h2 {font-size:22px}
+  #changelog select {padding-left:11px;padding-right:26px;font-size:12px}
+  #changelog .releases {padding-inline:20px}
+  #changelog li {display:block;padding:19px 0}
+  #changelog li+li {border-top:1px solid var(--edge)}
+  #changelog li::after,#changelog li::before,#changelog li+li>div:last-child::before {display:none}
+  #changelog li>div:first-child {display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  #changelog strong {font-size:15px}
+  #changelog time {font-size:12px;margin:0}
+  #changelog h3 {font-size:16px}
+  #changelog p {font-size:14px}
+}
