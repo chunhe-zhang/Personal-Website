@@ -131,53 +131,30 @@ function step(k){
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
 $('#today').onclick=()=>{go(today());scrollNow()};
-// A brief pass over the edge shouldn't open the month or interrupt dragging.
-const edge=$('#month-edge'),menu=$('#menu');
-let enterTimer,leaveTimer,pinned=false;
-function clearTimers(){clearTimeout(enterTimer);clearTimeout(leaveTimer)}
-function setMini(open){
-  clearTimers();
-  mini.inert=!open;
-  mini.classList.toggle('pop',open);
-  for(const control of [menu,edge])control.setAttribute('aria-expanded',open);
+const menu=$('#menu');
+function alignMini(){
+  if(!mini.inert)mini.style.setProperty('--mini-left',menu.parentElement.getBoundingClientRect().left+'px');
 }
-function closeMini(){pinned=false;setMini(false)}
-function openMini(lock,pointerY){
+function closeMini(){
+  if(mini.inert)return;
+  mini.inert=true;
+  menu.setAttribute('aria-expanded','false');
+}
+menu.onclick=e=>{
+  if(!mini.inert)return closeMini();
   if(state.tasks||drag||$('dialog[open]')||$('#app').hidden)return;
-  if(mini.inert){
-    // Stay close to the pointer even when the edge is entered near the bottom.
-    const rect=board.getBoundingClientRect();
-    const y=(pointerY??rect.top)-rect.top-mini.offsetHeight/2;
-    mini.style.top=Math.max(0,Math.min(y,rect.height-mini.offsetHeight))+'px';
-  }
-  pinned=lock;
-  setMini(true);
-}
-function autoClose(){
-  clearTimers();
-  if(!pinned)leaveTimer=setTimeout(closeMini,320);
-}
-edge.onpointerenter=e=>{
-  if(e.pointerType!=='mouse'||e.buttons||drag)return;
-  clearTimers();
-  if(mini.inert)enterTimer=setTimeout(()=>openMini(false,e.clientY),150);
-};
-edge.onpointerleave=autoClose;
-mini.onpointerenter=clearTimers;
-mini.onpointerleave=autoClose;
-edge.onclick=menu.onclick=e=>{
-  if(pinned)return closeMini();
-  openMini(true);
+  mini.inert=false;
+  menu.setAttribute('aria-expanded','true');
+  alignMini();
   if(!e.detail)($('#dates .selected')||$('#dates button:not(.dim)'))?.focus();
 };
-document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('#mini,#menu,#month-edge'))closeMini();
-});
-document.addEventListener('focusin',e=>{
-  if(!mini.inert&&!e.target.closest('#mini,#menu,#month-edge'))closeMini();
-});
+function dismissMini(e){
+  if(!mini.inert&&!e.target.closest('#mini,#menu'))closeMini();
+}
+document.addEventListener('pointerdown',dismissMini);
+document.addEventListener('focusin',dismissMini);
 window.addEventListener('blur',closeMini);
-window.addEventListener('resize',()=>{if(!pinned)closeMini();else mini.style.top='0'});
+window.addEventListener('resize',alignMini);
 $('#mprev').onclick=()=>{state.mini=monthStart(state.mini,-1);miniMonth()};
 $('#mnext').onclick=()=>{state.mini=monthStart(state.mini,1);miniMonth()};
 view.onchange=()=>go(state.day);
@@ -197,7 +174,12 @@ function miniMonth(){
       return `<button class="${sel} ${dim} ${current} ${inWeek}" aria-label="${iso(n)}" data-day="${n}"><b>${date(n).getUTCDate()}</b></button>`;
     }).join('');
 }
-$('#dates').onclick=e=>{const day=e.target.closest('button');if(day)go(+day.dataset.day,view.value==='month'?'day':view.value)};
+$('#dates').onclick=e=>{
+  const day=e.target.closest('button');
+  if(!day)return;
+  go(+day.dataset.day,view.value==='month'?'day':view.value);
+  if(!e.detail)menu.focus();
+};
 function render(){
   if($('#app').hidden)return;
   $('#app').classList.toggle('task-mode',state.tasks);

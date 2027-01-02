@@ -332,5 +332,15 @@
     ],
     "title": "Gentle motion in the calendar header",
     "note": "Blue and violet waves now flow behind the calendar controls. The date stays clear and the waves stay still when your device requests reduced motion."
+  },
+  {
+    "version": "v2.6.2",
+    "id": "calendar-month-button",
+    "date": "2027-01-02",
+    "areas": [
+      "Calendar"
+    ],
+    "title": "One button for the mini calendar",
+    "note": "Open the mini calendar with the calendar grid beside Today. Moving the pointer to the left edge no longer opens it."
   }
 ]

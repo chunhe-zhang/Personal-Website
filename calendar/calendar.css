@@ -73,6 +73,7 @@ header{
 .jump{padding:3px;background:#112036}
 #menu,#today{height:100%;min-height:0;border-radius:9px}
 #menu{color:var(--blue)}
+#menu svg{width:23px;height:23px}
 #today{padding:0 12px}
 .tools{margin-left:auto;gap:12px}
 .picker{position:relative;flex:none}
@@ -88,21 +89,18 @@ option{background:var(--raised);color:var(--ink)}
 #create{margin-left:auto;border-radius:12px;width:39px;height:39px;box-shadow:0 3px 18px #62caff22,inset 0 1px #fff6}
 #create svg{width:23px;height:23px}
 main{position:relative;display:flex;min-height:0;flex:1;padding:0 18px var(--release-space,54px)}
-.task-mode :is(#mini,#month-edge,.picker,.datebar){display:none}
+.task-mode :is(#mini,.picker,.datebar){display:none}
 
 /* Float above the calendar. The hidden month never changes the schedule width. */
-#month-edge{position:absolute;inset:0 auto var(--release-space,54px) 0;width:20px;padding:0;z-index:8;background:transparent}
-#month-edge::before{content:"";border-radius:4px;width:4px;height:46px;background:#496787}
-#month-edge:is(:hover,:focus-visible)::before{background:var(--blue)}
 #app main #mini{
- position:absolute;top:0;left:10px;z-index:9;user-select:none;padding:16px;
+ position:absolute;top:0;left:var(--mini-left,10px);z-index:9;user-select:none;padding:16px;
  width:min(298px,100% - 20px);max-height:calc(100% - var(--release-space,54px));overflow:auto;overscroll-behavior:contain;
  background:linear-gradient(140deg,#19273e,#101a2d 68%);border:1px solid #425775;
  border-radius:18px;box-shadow:0 20px 55px #0008;scrollbar-width:thin;
 }
-#mini[inert]{visibility:hidden;opacity:0;pointer-events:none;transform:translateX(-10px)}
+#mini[inert]{visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-6px)}
 @media(prefers-reduced-motion:no-preference){
- #mini{transition:opacity .15s,transform .15s,visibility .15s}
+ #mini{transition:opacity .15s,transform .15s}
  #mini[inert]{transition:opacity .13s,transform .13s,visibility 0s .13s}
 }
 .mini-top h2{font-weight:610;font-size:16px;letter-spacing:-.3px;margin-right:auto}
@@ -278,8 +276,6 @@ dialog textarea{resize:vertical}
  #range{font-size:16px;margin-inline:6px;min-width:0}
  #account{margin:0}
  main{padding-inline:6px}
- #month-edge{width:10px}
- #month-edge::before{width:3px}
  #board{border-radius:15px}
  #app main #mini{left:7px;padding:13px;width:min(300px,100% - 14px)}
  #dates b{width:32px;height:32px}
@@ -308,7 +304,6 @@ dialog textarea{resize:vertical}
  .palette label{width:27px;height:27px}
  .palette input{inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px)}
 }
-@media (hover:none) and (pointer:coarse){#month-edge{display:none}}
 @media(max-width:420px){
  .tools{gap:3px}
  .datebar .icon{width:27px}

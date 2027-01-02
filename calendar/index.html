@@ -7,7 +7,7 @@
 <title>Calendar · Chunhe Zhang</title>
 <link rel="manifest" href="../app/manifest.webmanifest?v=2">
 <link rel="icon" href="./cz.svg">
-<link rel="stylesheet" href="./calendar.css?v=6">
+<link rel="stylesheet" href="./calendar.css?v=7">
 <script defer src="../release.js?v=3"></script>
 </head>
 <body>
@@ -56,7 +56,14 @@
       </div>
       <div class="datebar">
         <div class="jump">
-          <button class="icon" id="menu" data-icon="panel" title="Mini calendar" aria-label="Toggle mini calendar" aria-expanded="false" aria-controls="mini"></button>
+          <button class="icon" id="menu" title="Mini calendar" aria-label="Toggle mini calendar" aria-expanded="false" aria-controls="mini">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65">
+              <rect x="2.5" y="4.5" width="19" height="17" rx="3"/>
+              <path d="M3 9h18M7.5 2.5v4m9-4v4" stroke-linecap="round"/>
+              <path d="M7 13h.3m4.55 0h.3M7 17.4h.3m4.55 0h.3m4.55 0h.3" stroke-width="2.35" stroke-linecap="round"/>
+              <rect x="15.1" y="11.35" width="3.3" height="3.3" rx="1" stroke="none" fill="var(--lilac)"/>
+            </svg>
+          </button>
           <button id="today">Today</button>
         </div>
         <div class="period-nav">
@@ -77,7 +84,6 @@
       </div>
     </header>
     <main class="wide">
-      <button id="month-edge" aria-label="Open mini calendar" aria-expanded="false" aria-controls="mini"></button>
       <aside id="mini" aria-label="Mini calendar" inert>
         <div class="mini-top"><h2></h2>
           <button class="icon" id="mprev" data-icon="left" aria-label="Previous month"></button>
@@ -99,5 +105,5 @@
     <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
     <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
   </div>
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body></html>
